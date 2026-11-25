@@ -57,14 +57,7 @@ return {
 				settings = {
 					basedpyright = {
 						analysis = {
-							diagnosticSeverityOverrides = {
-								reportUnknownMemberType = "none",
-								reportMissingParameterType = "none",
-								reportUnknownParameterType = "none",
-								reportUnknownArgumentType = "none",
-								reportUnknownVariableType = "none",
-								reportUnknownLambdaType = "none",
-							},
+							typeCheckingMode = "standard",
 						},
 					},
 				},
