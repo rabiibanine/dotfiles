@@ -24,7 +24,7 @@ services:
       retries: 10
 
   oracle:
-    image: gvenzl/oracle-free:slim
+    image: gvenzl/oracle-xe:21-slim
     profiles: [oracle]
     restart: unless-stopped
     environment:
