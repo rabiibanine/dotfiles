@@ -19,6 +19,8 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 # Zsh Exports
 # ─────────────────────────────────────
 export PATH="$HOME/.local/bin:$PATH"
+export JBOSS_HOME="/opt/wildfly/"
+export WILDFLY_HOME="/opt/wildfly/"
 
 # ─────────────────────────────────────
 # Database Management
@@ -33,7 +35,7 @@ export PATH="$HOME/.local/bin:$PATH"
 #   db status                   show database containers
 #   db logs <postgres|oracle>   follow logs
 #   db psql [dbname]            psql inside the postgres container
-#   db sql [user]               SQLcl (`sql`) to Oracle FREEPDB1, prompts for password
+#   db sql [user]               SQLcl (`sql`) to Oracle XEPDB1, prompts for password
 #   db help                     this list, plus what each one expands to
 
 # Print a command (shell-quoted) with a leading "+", then run it.
@@ -68,7 +70,7 @@ db() {
       _db_run "${dc[@]}" exec postgres psql -U "${POSTGRES_USER:-postgres}" "${dbargs[@]}"
       ;;
     sql)
-      _db_run sql "${engine:-system}@//localhost:1521/FREEPDB1"
+      _db_run "${dc[@]}" exec oracle sqlplus "${engine:-system}@//localhost/XEPDB1"
       ;;
     help|*)
       cat <<HELP
@@ -77,7 +79,7 @@ db down <postgres|oracle>  docker compose -f $dir/compose.yaml --profile <engine
 db status                  docker compose -f $dir/compose.yaml --profile postgres --profile oracle ps
 db logs <postgres|oracle>  docker compose -f $dir/compose.yaml --profile <engine> logs -f <engine>
 db psql [dbname]           docker compose -f $dir/compose.yaml exec postgres psql -U postgres [-d dbname]
-db sql [user]              sql <user>@//localhost:1521/FREEPDB1   (user defaults to system)
+db sql [user]              sql <user>@//localhost:1521/XEPDB1   (user defaults to system)
 HELP
       [[ "$action" == help ]] || return 1
       ;;
