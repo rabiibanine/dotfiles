@@ -18,7 +18,14 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 # ─────────────────────────────────────
 # Zsh Exports
 # ─────────────────────────────────────
+
+# General
 export PATH="$HOME/.local/bin:$PATH"
+
+# WildFly
+export WILDFLY_HOME=/opt/wildfly
+export JBOSS_HOME=$WILDFLY_HOME
+export PATH="$WILDFLY_HOME/bin:$PATH"
 
 # ─────────────────────────────────────
 # Database Management
