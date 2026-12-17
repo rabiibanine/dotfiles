@@ -1,0 +1,7 @@
+// Laptop. Linked as ~/.config/niri/machine.kdl by scripts/install-gui.sh.
+// Built-in 14" 1080p panel; 1.25 is what niri picks on its own, pinned here
+// so it doesn't change with niri's heuristics. Output info: `niri msg outputs`.
+output "eDP-1" {
+    mode "1920x1080@60.049"
+    scale 1.25
+}

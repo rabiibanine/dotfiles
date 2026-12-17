@@ -1,0 +1,3 @@
+// Desktop (no battery/laptop chassis, not a VM). Nothing machine-specific
+// yet -- niri auto-configures outputs. Add `output "<name>" { ... }` blocks
+// here when needed (`niri msg outputs` lists names and modes).

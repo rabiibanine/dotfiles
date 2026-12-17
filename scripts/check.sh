@@ -35,7 +35,16 @@ fi
 
 echo "==> Desktop"
 if has niri; then
-  run "niri config" niri validate -c niri/.config/niri/config.kdl
+  # Validate config.kdl once per machine file it can include, in a temp
+  # copy so the repo's own (gitignored) machine.kdl link doesn't matter.
+  NIRI_TMP="$(mktemp -d)"
+  trap 'rm -rf "$NIRI_TMP"' EXIT
+  for machine in none niri/.config/niri/machines/*.kdl; do
+    rm -rf "${NIRI_TMP:?}"/* && cp -r niri/.config/niri/. "$NIRI_TMP"/
+    rm -f "$NIRI_TMP/machine.kdl" "$NIRI_TMP/noctalia.kdl"
+    [ "$machine" = none ] || cp "$machine" "$NIRI_TMP/machine.kdl"
+    run "niri config (machine: $(basename "$machine" .kdl))" niri validate -c "$NIRI_TMP/config.kdl"
+  done
 else
   skip "niri config" niri
 fi
