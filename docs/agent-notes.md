@@ -31,6 +31,8 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Fixed `<leader>e` reopening neo-tree from the 2nd toggle on
+  (removed refresh-on-enter/leave handlers; see comment in neo-tree.lua).
 - **2026-12-17**: Added Alt+h/j/k/l arrow stand-ins to keyd. Live only after
   `/etc/keyd/default.conf` is reinstalled and keyd reloaded.
 - **2026-12-17**: Owner confirmed the broken laptop keys (Backspace, Enter,
