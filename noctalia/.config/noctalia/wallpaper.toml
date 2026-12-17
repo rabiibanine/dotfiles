@@ -1,9 +1,13 @@
 # ~/.config/noctalia/wallpaper.toml
-# Absolute paths: change "pizzakat" if the username ever differs.
+# Each folder in wallpapers/ is a colorscheme (it has a scheme.conf): picking
+# a wallpaper from a folder switches the whole desktop to that scheme
+# (docs/decisions/0016). Noctalia expands ~ here, so no hard-coded username.
 [wallpaper]
 enabled = true
 fill_mode = "crop"
-directory = "/home/pizzakat/projects/dotfiles/wallpapers/"
+directory = "~/projects/dotfiles/wallpapers/"
 
+# Fresh-machine default only: once you pick a wallpaper, Noctalia stores it in
+# ~/.local/state/noctalia/settings.toml, which takes precedence.
 [wallpaper.default]
-path = "/home/pizzakat/projects/dotfiles/wallpapers/mocha/wall1.png"
+path = "~/projects/dotfiles/wallpapers/mocha/wall1.png"

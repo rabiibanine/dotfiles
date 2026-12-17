@@ -1,10 +1,10 @@
 # ~/.config/noctalia/theme.toml
-# Single source of colors for the desktop (docs/decisions/0014): Noctalia's
-# built-in Catppuccin palette, dark variant (= Mocha). Its templates render
-# that palette into kitty (themes/noctalia.conf) and niri (noctalia.kdl);
-# kitty.conf and config.kdl already include those files.
-# Starship and Neovim use Catppuccin Mocha directly -- same palette.
-# Change the scheme: `noctalia msg color-scheme-set builtin <Name>`.
+# Noctalia's palette is the single source of colors (decisions 0014, 0016).
+# The [theme] values below are only the DEFAULT for a fresh machine: picking
+# a wallpaper from wallpapers/<scheme>/ (or `theme set <scheme>`) switches
+# the palette, and Noctalia persists that in ~/.local/state/noctalia/settings.toml.
+# Templates render the palette into kitty, niri, btop and GTK; our own
+# templates (templates.toml) cover Neovim's fallback.
 # Re-render templates by hand: `noctalia msg templates-apply`.
 [theme]
 mode = "dark"
@@ -13,4 +13,4 @@ builtin = "Catppuccin"
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["kitty", "niri"]   # IDs: `noctalia theme --list-templates`
+builtin_ids = ["kitty", "niri", "btop", "gtk3", "gtk4"]   # IDs: `noctalia theme --list-templates`

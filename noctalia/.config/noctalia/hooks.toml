@@ -1,0 +1,11 @@
+# ~/.config/noctalia/hooks.toml
+# Wallpaper folder -> colorscheme for everything (docs/decisions/0016).
+# Both run in the background (&): they call back into Noctalia over IPC,
+# which must not wait on the hook that's calling it.
+[hooks]
+# Picked a wallpaper in wallpapers/<scheme>/ -> switch Noctalia's palette.
+wallpaper_changed = "$HOME/.local/bin/theme hook-wallpaper >/dev/null 2>&1 &"
+# Palette changed (by the hook above, the Settings UI or IPC) -> update the
+# state file Neovim watches. Kitty/niri/btop/GTK are already re-themed by
+# Noctalia's templates at this point.
+colors_changed = "$HOME/.local/bin/theme hook-colors >/dev/null 2>&1 &"

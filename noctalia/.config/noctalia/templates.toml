@@ -1,0 +1,9 @@
+# ~/.config/noctalia/templates.toml
+# Our own templates, rendered from Noctalia's palette whenever it changes
+# (the built-in kitty/niri/btop/gtk ones are switched on in theme.toml).
+
+# Base16 colors for Neovim's fallback theme: used when the palette has no
+# scheme folder with an NVIM_COLORSCHEME (e.g. a wallpaper-generated palette).
+[theme.templates.user.nvim_base16]
+input_path = "templates/nvim-base16.lua"
+output_path = "~/.local/state/dotfiles/nvim-palette.lua"   # ~ is expanded, $HOME is NOT

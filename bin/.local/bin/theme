@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# theme -- one colorscheme for the whole desktop, chosen by wallpaper folder.
+# (docs/decisions/0016, usage: docs/usage.md "Colorschemes")
+#
+#   theme                    same as `theme list`
+#   theme list               schemes (= wallpapers/<name>/ folders with a scheme.conf)
+#   theme current            what's active right now
+#   theme set <name> [file]  switch: sets a wallpaper from that folder (random
+#                            unless [file] is given) -- the hooks do the rest
+#   theme sync               re-read Noctalia's palette and update the state file
+#
+# Called by Noctalia (noctalia/.config/noctalia/hooks.toml), not by hand:
+#   theme hook-wallpaper     wallpaper changed -> switch Noctalia's palette if
+#                            the wallpaper's folder is a scheme
+#   theme hook-colors        palette changed -> write the state file Neovim watches
+#
+# How it fits together: Noctalia's palette is the single source of truth.
+# Its templates re-theme kitty, niri, btop and GTK; terminal tools (starship,
+# fzf, lazygit, zsh plugins) use kitty's ANSI colors; Neovim watches
+# $STATE_FILE and switches to NVIM_COLORSCHEME (or a palette-generated
+# base16 theme when the palette has no scheme.conf).
+set -euo pipefail
+
+# Resolve the repo through this file's stow symlink: <repo>/bin/.local/bin/theme
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+DOTFILES="$(cd "$(dirname "$SELF")/../../.." && pwd)"
+WALLPAPERS="$DOTFILES/wallpapers"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+STATE_FILE="$STATE_DIR/theme.env"
+LOG_FILE="$STATE_DIR/theme.log"
+
+mkdir -p "$STATE_DIR"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG_FILE"; }
+die() { printf 'theme: %s\n' "$*" >&2; log "error: $*"; exit 1; }
+
+noctalia_msg() { noctalia msg "$@" 2>/dev/null; }
+
+# --- Scheme registry: wallpapers/<name>/scheme.conf ------------------------------
+scheme_names() {
+  local conf
+  for conf in "$WALLPAPERS"/*/scheme.conf; do
+    [ -f "$conf" ] && basename "$(dirname "$conf")"
+  done
+}
+
+# load_scheme <name>: sets NOCTALIA_PALETTE, THEME_MODE, NVIM_COLORSCHEME
+load_scheme() {
+  local conf="$WALLPAPERS/$1/scheme.conf"
+  [ -f "$conf" ] || die "no scheme '$1' (expected $conf)"
+  NOCTALIA_PALETTE="" THEME_MODE="dark" NVIM_COLORSCHEME=""
+  # shellcheck source=/dev/null
+  . "$conf"
+  [ -n "$NOCTALIA_PALETTE" ] || die "$conf sets no NOCTALIA_PALETTE"
+}
+
+# Scheme name for a wallpaper path, or nothing if its folder isn't a scheme.
+scheme_for_wallpaper() {
+  local dir
+  dir="$(dirname "$(readlink -f "$1" 2>/dev/null || echo "$1")")"
+  [ "$(dirname "$dir")" = "$WALLPAPERS" ] && [ -f "$dir/scheme.conf" ] && basename "$dir"
+}
+
+# Scheme name whose palette is Noctalia's current one ("builtin <Name>").
+scheme_for_palette() {
+  local source="${1%% *}" name="${1#* }" scheme
+  [ "$source" = builtin ] || return 1
+  for scheme in $(scheme_names); do
+    load_scheme "$scheme"
+    if [ "$NOCTALIA_PALETTE" = "$name" ]; then echo "$scheme"; return 0; fi
+  done
+  return 1
+}
+
+wallpapers_in() {
+  find "$WALLPAPERS/$1" -maxdepth 1 -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | sort
+}
+
+# --- Commands ---------------------------------------------------------------------
+cmd_list() {
+  local active="" scheme
+  [ -f "$STATE_FILE" ] && active="$(sed -n 's/^THEME_ID=//p' "$STATE_FILE")"
+  for scheme in $(scheme_names); do
+    load_scheme "$scheme"
+    printf '%s %-12s palette=%-12s nvim=%-18s wallpapers=%s\n' \
+      "$([ "$scheme" = "$active" ] && echo '*' || echo ' ')" "$scheme" \
+      "$NOCTALIA_PALETTE" "${NVIM_COLORSCHEME:-(generated)}" "$(wallpapers_in "$scheme" | wc -l)"
+  done
+}
+
+cmd_current() {
+  [ -f "$STATE_FILE" ] || die "no state yet -- run 'theme sync' (Noctalia must be running)"
+  cat "$STATE_FILE"
+}
+
+cmd_set() {
+  local scheme="${1:-}" file="${2:-}" wallpaper
+  [ -n "$scheme" ] || die "usage: theme set <name> [wallpaper file]   (names: $(scheme_names | tr '\n' ' '))"
+  load_scheme "$scheme"
+  if [ -n "$file" ]; then
+    wallpaper="$WALLPAPERS/$scheme/$(basename "$file")"
+    [ -f "$wallpaper" ] || die "no $wallpaper"
+  else
+    wallpaper="$(wallpapers_in "$scheme" | shuf -n1)"
+    [ -n "$wallpaper" ] || die "no wallpapers in $WALLPAPERS/$scheme"
+  fi
+  noctalia_msg wallpaper-set "$wallpaper" >/dev/null || die "Noctalia isn't running (noctalia msg failed)"
+  echo "wallpaper: $wallpaper"
+  # Noctalia's wallpaper_changed hook normally does this; doing it here too
+  # covers a re-pick of the same wallpaper (no change -> no hook).
+  NOCTALIA_WALLPAPER_PATH="$wallpaper" cmd_hook_wallpaper
+  echo "scheme: $scheme ($NOCTALIA_PALETTE)"
+}
+
+cmd_hook_wallpaper() {
+  local path="${NOCTALIA_WALLPAPER_PATH:-${1:-}}" scheme current mode
+  [ -n "$path" ] || die "hook-wallpaper: no NOCTALIA_WALLPAPER_PATH"
+  if ! scheme="$(scheme_for_wallpaper "$path")"; then
+    log "wallpaper $path is not in a scheme folder -- palette unchanged"
+    return 0
+  fi
+  load_scheme "$scheme"
+  mode="$(noctalia_msg theme-mode-get || true)"
+  if [ "$mode" != "$THEME_MODE" ]; then
+    noctalia_msg theme-mode-set "$THEME_MODE" >/dev/null || true
+  fi
+  current="$(noctalia_msg color-scheme-get || true)"
+  if [ "$current" != "builtin $NOCTALIA_PALETTE" ]; then
+    log "wallpaper $path -> scheme $scheme (palette $current -> builtin $NOCTALIA_PALETTE)"
+    # Persists in Noctalia's settings.toml, re-renders every template, then
+    # fires colors_changed -> `theme hook-colors`.
+    noctalia_msg color-scheme-set builtin "$NOCTALIA_PALETTE" >/dev/null \
+      || die "color-scheme-set builtin $NOCTALIA_PALETTE failed"
+  else
+    # Same palette: Noctalia won't fire colors_changed, so sync ourselves.
+    cmd_hook_colors
+  fi
+}
+
+cmd_hook_colors() {
+  local current scheme="" nvim="" tmp
+  current="$(noctalia_msg color-scheme-get)" || die "can't read Noctalia's color scheme (is it running?)"
+  if scheme="$(scheme_for_palette "$current")"; then
+    load_scheme "$scheme"
+    nvim="$NVIM_COLORSCHEME"
+  else
+    # A palette with no scheme folder (wallpaper-generated, community, ...):
+    # Neovim falls back to the base16 colors Noctalia renders for it.
+    scheme="noctalia"
+  fi
+  tmp="$(mktemp "$STATE_DIR/.theme.env.XXXXXX")"
+  {
+    echo "# Written by bin/.local/bin/theme -- Neovim watches this file."
+    echo "THEME_ID=$scheme"
+    echo "NOCTALIA_PALETTE=${current#* }"
+    echo "NVIM_COLORSCHEME=$nvim"
+  } >"$tmp"
+  mv -f "$tmp" "$STATE_FILE"   # atomic, so watchers never see half a file
+  log "palette '$current' -> state THEME_ID=$scheme NVIM_COLORSCHEME=${nvim:-(generated)}"
+}
+
+case "${1:-list}" in
+  list) cmd_list ;;
+  current) cmd_current ;;
+  set) shift; cmd_set "$@" ;;
+  sync|hook-colors) cmd_hook_colors ;;
+  hook-wallpaper) shift; cmd_hook_wallpaper "$@" ;;
+  -h|--help|help) sed -n '2,22p' "$SELF" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command '$1' (try: theme --help)" ;;
+esac
