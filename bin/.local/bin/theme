@@ -103,7 +103,16 @@ cmd_set() {
     [ -f "$wallpaper" ] || die "no $wallpaper"
   else
     wallpaper="$(wallpapers_in "$scheme" | shuf -n1)"
-    [ -n "$wallpaper" ] || die "no wallpapers in $WALLPAPERS/$scheme"
+  fi
+  if [ -z "$wallpaper" ]; then
+    # A scheme whose folder has no wallpapers yet can still be tried out:
+    # switch the colors and keep the current wallpaper.
+    noctalia_msg color-scheme-get >/dev/null || die "Noctalia isn't running (noctalia msg failed)"
+    echo "wallpaper: unchanged (no wallpapers in $WALLPAPERS/$scheme yet)"
+    log "theme set $scheme without a wallpaper"
+    apply_scheme "$scheme"
+    echo "scheme: $scheme ($NOCTALIA_PALETTE)"
+    return 0
   fi
   noctalia_msg wallpaper-set "$wallpaper" >/dev/null || die "Noctalia isn't running (noctalia msg failed)"
   echo "wallpaper: $wallpaper"
@@ -114,12 +123,20 @@ cmd_set() {
 }
 
 cmd_hook_wallpaper() {
-  local path="${NOCTALIA_WALLPAPER_PATH:-${1:-}}" scheme current mode
+  local path="${NOCTALIA_WALLPAPER_PATH:-${1:-}}" scheme
   [ -n "$path" ] || die "hook-wallpaper: no NOCTALIA_WALLPAPER_PATH"
   if ! scheme="$(scheme_for_wallpaper "$path")"; then
     log "wallpaper $path is not in a scheme folder -- palette unchanged"
     return 0
   fi
+  log "wallpaper $path -> scheme $scheme"
+  apply_scheme "$scheme"
+}
+
+# Switch Noctalia to a scheme's palette and mode. Noctalia re-renders every
+# template; Neovim follows via hook-colors (directly or via colors_changed).
+apply_scheme() {
+  local scheme="$1" current mode
   load_scheme "$scheme"
   mode="$(noctalia_msg theme-mode-get || true)"
   if [ "$mode" != "$THEME_MODE" ]; then
@@ -127,7 +144,7 @@ cmd_hook_wallpaper() {
   fi
   current="$(noctalia_msg color-scheme-get || true)"
   if [ "$current" != "builtin $NOCTALIA_PALETTE" ]; then
-    log "wallpaper $path -> scheme $scheme (palette $current -> builtin $NOCTALIA_PALETTE)"
+    log "palette $current -> builtin $NOCTALIA_PALETTE"
     # Persists in Noctalia's settings.toml, re-renders every template, then
     # fires colors_changed -> `theme hook-colors`.
     noctalia_msg color-scheme-set builtin "$NOCTALIA_PALETTE" >/dev/null \

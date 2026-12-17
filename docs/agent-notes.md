@@ -6,9 +6,8 @@ once they're resolved: git history keeps the record.
 
 ## Open TODOs
 
-- [ ] shellcheck was added to `install-base.sh` but isn't installed on the
-      laptop yet (`sudo pacman -S shellcheck`). Until then only CI lints.
-- [ ] Only one wallpaper per scheme folder so far (`mocha/`, `gruvbox/`).
+- [ ] Wallpapers: mocha/ and gruvbox/ have one each, and the other 7 scheme
+      folders have none yet (the owner will add them).
 
 ## Known issues / gotchas
 

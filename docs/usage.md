@@ -153,6 +153,11 @@ theme set mocha wall1.png
 theme current         # what's active
 ```
 
+Ready-made schemes: mocha, gruvbox, tokyonight, kanagawa, rosepine, nord,
+dracula, ayu and eldritch, each with its own Neovim theme. **To use one, just
+drop wallpapers into its folder.** Until a folder has wallpapers, `theme set
+<name>` switches the colors and keeps your current wallpaper.
+
 **Add a scheme:**
 
 1. Create `wallpapers/<name>/` and put wallpapers in it.
