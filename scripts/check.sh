@@ -9,7 +9,7 @@ set -uo pipefail
 # shellcheck source=lib.sh
 
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-cd "$DOTFILES"
+cd "$DOTFILES" || exit 1
 
 FAILED=0
 pass() { printf '  \033[32mok\033[0m    %s\n' "$1"; }
@@ -42,7 +42,7 @@ if have niri; then
   NIRI_TMP="$(mktemp -d)"
   trap 'rm -rf "$NIRI_TMP"' EXIT
   for machine in none niri/.config/niri/machines/*.kdl; do
-    rm -rf "${NIRI_TMP:?}"/* && cp -r niri/.config/niri/. "$NIRI_TMP"/
+    rm -rf "${NIRI_TMP:?}"/* && cp -R niri/.config/niri/. "$NIRI_TMP"/
     rm -f "$NIRI_TMP/machine.kdl" "$NIRI_TMP/noctalia.kdl"
     [ "$machine" = none ] || cp "$machine" "$NIRI_TMP/machine.kdl"
     run "niri config (machine: $(basename "$machine" .kdl))" niri validate -c "$NIRI_TMP/config.kdl"

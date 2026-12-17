@@ -25,7 +25,9 @@ sudo systemctl enable --now docker.service
 # NOTE: membership in the docker group is effectively root access on this
 # machine (a container can mount the host filesystem). Fine for a personal
 # dev box; just know that's the trade-off.
-if ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
+# (grep reads a here-string, not a pipe: with pipefail, `grep -q` exiting
+# early can make the pipeline report failure even on a match.)
+if ! grep -qxF docker <<<"$(id -nG "$USER" | tr ' ' '\n')"; then
   sudo usermod -aG docker "$USER"
   NEEDS_RELOGIN=true
 else
