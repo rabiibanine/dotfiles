@@ -32,7 +32,7 @@ sudo pacman -Syu --noconfirm
 #   package; base-devel also covers building yay and AUR packages in
 #   install-gui.sh).
 # mise/uv/opencode: language version management + AI coding agent.
-# shellcheck: lets scripts/check.sh lint the scripts locally, not only in CI.
+# The shellcheck linter: lets scripts/check.sh lint scripts locally, not only in CI.
 PACKAGES=(
   zsh zsh-syntax-highlighting zsh-autosuggestions starship stow
   git curl wget unzip lazygit ripgrep fd fzf btop fastfetch less tree-sitter-cli
