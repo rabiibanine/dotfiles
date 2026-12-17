@@ -1,4 +1,6 @@
---dir=~/projects/dotfiles/
 --target=~
+--no-folding
 --ignore='README.*'
 --ignore='\.git.*'
+--ignore='machine\.kdl'
+--ignore='noctalia\.(kdl|conf)'

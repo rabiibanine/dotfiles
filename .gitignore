@@ -1,4 +1,12 @@
+# secrets
 .env
 
 # machine-only zsh modules (see zsh/.zshrc)
 zsh/.config/zsh/*.local.zsh
+
+# Per-machine / generated files. They only land inside the repo while a
+# package is still stowed folded (whole-directory symlink); after
+# `stow -R` with --no-folding they live in ~/.config instead.
+niri/.config/niri/machine.kdl
+niri/.config/niri/noctalia.kdl
+kitty/.config/kitty/themes/
