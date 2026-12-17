@@ -27,12 +27,33 @@ run() {
 echo "==> Shell"
 run "zsh/.zshrc parses" zsh -n zsh/.zshrc
 for f in zsh/.config/zsh/*.zsh; do run "$f parses" zsh -n "$f"; done
-for f in scripts/*.sh; do run "$f parses" bash -n "$f"; done
+for f in scripts/*.sh bin/.local/bin/*; do run "$f parses" bash -n "$f"; done
 if have shellcheck; then
   # -x + SCRIPTDIR: follow the `. lib.sh` lines (see their source= hints)
-  run "shellcheck scripts/" shellcheck -x -P SCRIPTDIR scripts/*.sh
+  run "shellcheck scripts/ bin/" shellcheck -x -P SCRIPTDIR scripts/*.sh bin/.local/bin/*
 else
   skip "shellcheck scripts/" shellcheck
+fi
+
+echo "==> Stow"
+# With --no-folding, a file ADDED to a package isn't in ~ until the package is
+# restowed -- e.g. a new nvim/lua file makes every new nvim fail to start.
+# Only checks packages that are stowed on this machine (skipped in CI).
+if have stow; then
+  for pkg in bin zsh nvim kitty niri noctalia starship mise uv; do
+    [ -d "$pkg" ] || continue
+    out="$(stow -n -v -R -t "$HOME" "$pkg" 2>&1)" || { fail "stow $pkg (dry run)"; printf '%s\n' "$out" | sed 's/^/        /'; continue; }
+    grep -q '^UNLINK' <<<"$out" || continue      # not stowed here
+    missing="$(grep '^LINK' <<<"$out" | grep -v 'reverts previous action' || true)"
+    if [ -n "$missing" ]; then
+      fail "$pkg has files not linked into ~ -- run: stow -t ~ -R $pkg"
+      printf '%s\n' "$missing" | sed 's/^/        /'
+    else
+      pass "$pkg fully stowed"
+    fi
+  done
+else
+  skip "stow links" stow
 fi
 
 echo "==> Desktop"
