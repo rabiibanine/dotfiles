@@ -52,8 +52,20 @@ local function apply_base16()
 	return true
 end
 
+-- What the last apply() used (theme.env + palette mtime), so the focus
+-- re-check below only does work when something actually changed.
+local applied_sig
+
+local function signature()
+	local st_env, st_pal = uv.fs_stat(state_file), uv.fs_stat(palette_file)
+	return (st_env and st_env.mtime.sec .. "." .. st_env.mtime.nsec or "-")
+		.. "/"
+		.. (st_pal and st_pal.mtime.sec .. "." .. st_pal.mtime.nsec or "-")
+end
+
 --- Apply the scheme from the state file. `notify` = say so (live switches).
 function M.apply(notify)
+	applied_sig = signature()
 	local state = read_state()
 	local wanted = state and state.NVIM_COLORSCHEME or DEFAULT
 	local applied
@@ -93,6 +105,20 @@ end
 function M.setup()
 	M.apply(false)
 	watch()
+	-- Safety net: if the watcher missed a switch (inotify limit, state dir
+	-- recreated, ...), catch up when Neovim regains focus or resumes (Ctrl-Z).
+	vim.api.nvim_create_autocmd({ "FocusGained", "VimResume" }, {
+		group = vim.api.nvim_create_augroup("rabii_theme", { clear = true }),
+		-- nested: lazy.nvim loads colorscheme plugins from a ColorSchemePre
+		-- autocmd, and lualine re-themes on ColorScheme; without nesting
+		-- neither fires from inside this autocmd.
+		nested = true,
+		callback = function()
+			if signature() ~= applied_sig then
+				M.apply(true)
+			end
+		end,
+	})
 end
 
 return M
