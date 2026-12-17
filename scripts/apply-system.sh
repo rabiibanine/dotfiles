@@ -3,7 +3,7 @@
 # The ONE place that copies them -- the install-*.sh scripts call this too.
 #
 #   scripts/apply-system.sh                 every target whose package is installed
-#   scripts/apply-system.sh keyd            just keyd (or: greetd)
+#   scripts/apply-system.sh keyd            just keyd (or: greetd, polkit)
 #   scripts/apply-system.sh --dry-run       show the diffs, change nothing
 #
 # For each file it prints a diff against what's installed, copies it if it
@@ -18,8 +18,8 @@ for arg in "$@"; do
   case "$arg" in
     -n|--dry-run) DRY_RUN=true ;;
     -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
-    greetd|keyd) TARGETS+=("$arg") ;;
-    *) die "unknown argument: $arg (expected greetd, keyd or --dry-run)" ;;
+    greetd|keyd|polkit) TARGETS+=("$arg") ;;
+    *) die "unknown argument: $arg (expected greetd, keyd, polkit or --dry-run)" ;;
   esac
 done
 
@@ -66,11 +66,20 @@ apply_keyd() {
   fi
 }
 
+apply_polkit() {
+  # Passwordless greeter sync on theme switches (docs/decisions/0018).
+  # polkitd watches rules.d and picks the rule up by itself -- no reload.
+  install_file "$DOTFILES/system/etc/polkit-1/rules.d/50-noctalia-greeter-sync.rules" \
+    /etc/polkit-1/rules.d/50-noctalia-greeter-sync.rules 644 || true
+}
+
 # No explicit targets: everything whose software is installed here.
 if [ "${#TARGETS[@]}" -eq 0 ]; then
   have greetd && TARGETS+=(greetd)
   have keyd && TARGETS+=(keyd)
-  [ "${#TARGETS[@]}" -gt 0 ] || { log "Neither greetd nor keyd is installed -- nothing to apply."; exit 0; }
+  # Only where Noctalia's greeter helper (and so its polkit action) exists.
+  have noctalia-greeter-apply-appearance && TARGETS+=(polkit)
+  [ "${#TARGETS[@]}" -gt 0 ] || { log "None of greetd, keyd or the Noctalia greeter is installed -- nothing to apply."; exit 0; }
 fi
 
 for target in "${TARGETS[@]}"; do

@@ -76,6 +76,16 @@ if have keyd; then
 else
   skip "keyd config" keyd
 fi
+# polkit silently ignores a rules file that doesn't parse, so syntax-check
+# it as JavaScript (node needs a .js name for --check).
+if have node; then
+  for f in system/etc/polkit-1/rules.d/*.rules; do
+    tmp="$(mktemp --suffix=.js)"; cp "$f" "$tmp"
+    run "$f parses" node --check "$tmp"; rm -f "$tmp"
+  done
+else
+  skip "polkit rules" node
+fi
 if have kitty; then
   run "kitty config" kitty +runpy "from kitty.config import load_config; load_config('kitty/.config/kitty/kitty.conf')"
 else
