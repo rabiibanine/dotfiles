@@ -51,10 +51,11 @@ look.
                     (zsh: .zshrc just loads .config/zsh/NN-*.zsh in order)
 system/etc/         files for /etc -- copied by scripts/apply-system.sh, never stowed
 scripts/            install.sh (entry point), install-*.sh layers, apply-system.sh,
-                    check.sh (validation), lib.sh (shared helpers)
+                    update.sh, check.sh (validation), lib.sh (shared helpers)
+bin/                stow package for ~/.local/bin commands (`theme`)
+wallpapers/<scheme>/  one folder per colorscheme, with a scheme.conf
 niri/.config/niri/machines/   per-machine niri settings (displays), see below
 databases/          docker compose for Postgres / Oracle XE (driven by `db`)
-wallpapers/         used by Noctalia
 docs/               usage tips, decision records, shared agent notes
 AGENTS.md           rules for AI agents working on this repo (CLAUDE.md points here)
 ```
@@ -85,22 +86,24 @@ stow -t ~ -n -v nvim    # dry run: show what would happen
 - **niri displays:** `niri/.config/niri/machines/<kind>.kdl`.
   `install-gui.sh` links the right one as `~/.config/niri/machine.kdl`,
   and `config.kdl` includes it last.
-- **Colors:** Noctalia's palette (`noctalia/.config/noctalia/theme.toml`,
-  Catppuccin dark) generates kitty's and niri's colors. Starship and Neovim
-  use Catppuccin Mocha directly. Switch the desktop scheme with
-  `noctalia msg color-scheme-set builtin <Name>`.
+- **Colorschemes:** each folder in `wallpapers/` is a scheme. **Pick a
+  wallpaper from a folder and the whole system switches to that scheme**:
+  Noctalia, niri, kitty, btop, GTK, starship, fzf and every open Neovim. From
+  a terminal: `theme list`, `theme set gruvbox`. Details:
+  [docs/usage.md](docs/usage.md#colorschemes).
 
 CI runs `scripts/check.sh` on every push (`.github/workflows/check.yml`).
 
 ## Keeping things up to date
 
-| What | How |
-|---|---|
-| System packages | `sudo pacman -Syu` (AUR: `yay`) |
-| Language toolchains | edit `mise/.config/mise/config.toml`, then `mise install` |
-| Neovim plugins | `:Lazy update`, then commit `lazy-lock.json` |
-| LSP servers / formatters | `:Mason` (`U` updates all) |
-| Treesitter parsers | `:TSUpdate` |
+```bash
+scripts/update.sh --dry-run     # what's outdated
+scripts/update.sh               # pacman + yay, mise, Neovim plugins/parsers/Mason, then check.sh
+scripts/update.sh --bump-mise   # also move the toolchain pins to the latest releases
+```
+
+It ends by listing the changed lockfiles (`lazy-lock.json`, mise config) to review and commit.
+`--no-system` skips the sudo part.
 
 ## Checking a change
 

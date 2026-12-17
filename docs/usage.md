@@ -137,10 +137,39 @@ niri reloads its config live when you save it. Check it with
 `niri validate` (or `scripts/check.sh`). Display settings for one machine
 go in `niri/.config/niri/machines/<kind>.kdl`, not `config.kdl`.
 
-**Colors:** the desktop follows Noctalia's palette (Catppuccin dark).
-`noctalia msg color-scheme-set builtin <Name>` switches it, and kitty and niri
-follow automatically. `noctalia msg templates-apply` regenerates their color
-files if they look stale.
+See [Colorschemes](#colorschemes) for how colors are switched.
+
+## Colorschemes
+
+Each folder in `wallpapers/` is a colorscheme. **Pick any wallpaper from a
+folder** (`Mod+W`) and everything switches to that scheme within a second or
+two: Noctalia, niri borders, kitty, btop, GTK apps, the starship prompt, fzf,
+lazygit and every open Neovim.
+
+```bash
+theme                 # list schemes (* = active)
+theme set gruvbox     # switch: random wallpaper from wallpapers/gruvbox/
+theme set mocha wall1.png
+theme current         # what's active
+```
+
+**Add a scheme:**
+
+1. Create `wallpapers/<name>/` and put wallpapers in it.
+2. Copy a `scheme.conf` from another folder and set `NOCTALIA_PALETTE` to one
+   of Noctalia's builtin palettes: Ayu, Catppuccin, Dracula, Eldritch,
+   Gruvbox, Kanagawa, Noctalia, Nord, Rosé Pine, Tokyo-Night.
+3. Set `NVIM_COLORSCHEME`. If it needs a plugin, add the plugin (`lazy = true`)
+   to `nvim/.config/nvim/lua/rabii/plugins/colorscheme.lua`. Leave it empty
+   to get a theme generated from the palette.
+
+Changing the palette in Noctalia's Settings also propagates everywhere. Neovim
+then uses the generated theme if no folder matches.
+
+**If something didn't follow:** `theme sync` rewrites the state Neovim
+watches, `noctalia msg templates-apply` re-renders kitty/niri/btop/GTK, and
+`~/.local/state/dotfiles/theme.log` shows what the hooks did. The login screen
+only updates with `noctalia msg greeter-sync`, which asks for your password.
 
 ## Laptop: keyd broken-key layer
 
@@ -168,6 +197,8 @@ combination works as usual. (`'` is broken too but deliberately has no stand-in.
 | Login screen never appears in the VM | `/etc/greetd/config.toml` must be the software-rendering version: `scripts/apply-system.sh greetd` |
 | A new file in the repo doesn't show up in `~/.config` | `stow -t ~ -R <pkg>` from the repo (stow links file by file) |
 | Not sure what the install scripts think this machine is | `bash -c '. scripts/lib.sh; machine_kind'` |
+| Picked a wallpaper but colors didn't change | Is its folder in `wallpapers/` with a `scheme.conf`? Check `~/.local/state/dotfiles/theme.log` |
+| Neovim fails to start after pulling | a new file isn't linked yet: `stow -t ~ -R nvim` (`scripts/check.sh` flags this) |
 | Login screen has the wrong wallpaper or colors | Noctalia Settings → Shell → Security → Noctalia Greeter → Sync Now |
 | An LSP server or formatter is missing | `:Mason`, or `:checkhealth vim.lsp` / `:ConformInfo` |
 | Java LSP is acting up | delete `~/.cache/nvim/jdtls/<project>-*` and reopen |

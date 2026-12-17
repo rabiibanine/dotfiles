@@ -6,8 +6,9 @@ once they're resolved: git history keeps the record.
 
 ## Open TODOs
 
-- [ ] Shellcheck now only runs in CI. If it flags something, fix it there
-      (it's not installed on the machines).
+- [ ] shellcheck was added to `install-base.sh` but isn't installed on the
+      laptop yet (`sudo pacman -S shellcheck`). Until then only CI lints.
+- [ ] Only one wallpaper per scheme folder so far (`mocha/`, `gruvbox/`).
 
 ## Known issues / gotchas
 
@@ -16,8 +17,10 @@ once they're resolved: git history keeps the record.
   repo setting seems ignored, check that file.
 - `lazy-lock.json` is written through its symlink, so `:Lazy update`
   changes the repo. That's intended; commit it deliberately.
-- `noctalia/.config/noctalia/wallpaper.toml` uses absolute `/home/pizzakat/...`
-  paths (it's unclear whether Noctalia expands `~`). They break under a different username.
+- Noctalia expands `~` in its config and template paths, but not `$HOME`.
+  Hook commands do run in a shell, so `$HOME` works there.
+- A running Noctalia picks up edits to existing config files, but a NEW file
+  in `~/.config/noctalia` only after `noctalia msg config-reload`.
 - This laptop reports **no battery** (only AC), so `is_laptop` in `lib.sh`
   uses `hostnamectl chassis`. Don't "simplify" it to a battery check.
 - mise versions are pinned exactly. `mise install` fails on a typo'd or
@@ -30,6 +33,11 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Wallpaper folder → colorscheme for everything (0016):
+  `theme` command, Noctalia hooks/templates, starship/fzf on ANSI colors,
+  Neovim watches the state file. Tested live mocha → gruvbox → Nord → mocha.
+  Also `update.sh` (0017), shellcheck in base, `~` wallpaper paths, and a
+  stow-completeness check in check.sh.
 - **2026-12-17**: Laptop converted to `--no-folding` (restowed all 8
   packages), `machine.kdl` -> `machines/laptop.kdl`, Noctalia templates
   regenerated into `~/.config`. Live niri/kitty/zsh/nvim verified.

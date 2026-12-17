@@ -1,6 +1,6 @@
 # 0014. Desktop colors come from Noctalia's palette
 
-- **Status:** accepted
+- **Status:** accepted; starship/Neovim part superseded by [0016](0016-colorscheme-by-wallpaper-folder.md)
 - **Date:** 2026-12-17
 
 ## Context

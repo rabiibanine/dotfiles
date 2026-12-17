@@ -23,5 +23,7 @@ old one `superseded by NNNN`. Don't rewrite history.
 | [0011](0011-niri-machine-includes.md) | niri per-machine settings via `machine.kdl` include | accepted |
 | [0012](0012-apply-system-and-script-lib.md) | `apply-system.sh` for /etc; shared `scripts/lib.sh` | accepted |
 | [0013](0013-install-entry-point.md) | `scripts/install.sh` detects the machine and runs the layers | accepted |
-| [0014](0014-theme-from-noctalia.md) | Desktop colors come from Noctalia's palette | accepted |
+| [0014](0014-theme-from-noctalia.md) | Desktop colors come from Noctalia's palette | partly superseded (0016) |
 | [0015](0015-ci-checks.md) | CI runs `scripts/check.sh` on every push | accepted |
+| [0016](0016-colorscheme-by-wallpaper-folder.md) | The wallpaper's folder picks the colorscheme for everything | accepted |
+| [0017](0017-update-script.md) | `scripts/update.sh` updates everything, then checks | accepted |
