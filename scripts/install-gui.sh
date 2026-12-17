@@ -6,6 +6,7 @@
 # (scripts/install.sh runs the right ones for you).
 # Safe to re-run -- most steps are no-ops if already done.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 require_not_wsl

@@ -6,7 +6,9 @@
 # WSL there's no niri. Exit code is non-zero if any check that ran failed.
 set -uo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib.sh
+
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$DOTFILES"
 
 FAILED=0
@@ -21,20 +23,20 @@ run() {
   if out="$("$@" 2>&1)"; then pass "$label"; else fail "$label"; printf '%s\n' "$out" | sed 's/^/        /'; fi
 }
 
-has() { command -v "$1" &>/dev/null; }
 
 echo "==> Shell"
 run "zsh/.zshrc parses" zsh -n zsh/.zshrc
 for f in zsh/.config/zsh/*.zsh; do run "$f parses" zsh -n "$f"; done
 for f in scripts/*.sh; do run "$f parses" bash -n "$f"; done
-if has shellcheck; then
-  run "shellcheck scripts/" shellcheck scripts/*.sh
+if have shellcheck; then
+  # -x + SCRIPTDIR: follow the `. lib.sh` lines (see their source= hints)
+  run "shellcheck scripts/" shellcheck -x -P SCRIPTDIR scripts/*.sh
 else
   skip "shellcheck scripts/" shellcheck
 fi
 
 echo "==> Desktop"
-if has niri; then
+if have niri; then
   # Validate config.kdl once per machine file it can include, in a temp
   # copy so the repo's own (gitignored) machine.kdl link doesn't matter.
   NIRI_TMP="$(mktemp -d)"
@@ -48,19 +50,19 @@ if has niri; then
 else
   skip "niri config" niri
 fi
-if has keyd; then
+if have keyd; then
   run "keyd config" keyd check system/etc/keyd/default.conf
 else
   skip "keyd config" keyd
 fi
-if has kitty; then
+if have kitty; then
   run "kitty config" kitty +runpy "from kitty.config import load_config; load_config('kitty/.config/kitty/kitty.conf')"
 else
   skip "kitty config" kitty
 fi
 
 echo "==> TOML"
-if has python3; then
+if have python3; then
   for f in $(find . -name '*.toml' -not -path './.git/*' | sort); do
     run "$f" python3 -c "import sys, tomllib; tomllib.load(open(sys.argv[1], 'rb'))" "$f"
   done
@@ -69,7 +71,7 @@ else
 fi
 
 echo "==> Databases"
-if has docker && docker compose version &>/dev/null; then
+if have docker && docker compose version &>/dev/null; then
   # .env.example stands in for the real (gitignored) .env
   run "compose.yaml" docker compose -f databases/compose.yaml --env-file databases/.env.example config -q
 else
@@ -77,9 +79,11 @@ else
 fi
 
 echo "==> Neovim"
-if has nvim; then
+if have nvim; then
   # Load the config headless and fail on any startup error message.
-  run "nvim starts cleanly" nvim --headless \
+  # XDG_CONFIG_HOME points nvim at the REPO's config, not ~/.config/nvim --
+  # so this also tests the right thing in CI, where nothing is stowed.
+  run "nvim starts cleanly" env XDG_CONFIG_HOME="$DOTFILES/nvim/.config" nvim --headless \
     -c 'lua vim.defer_fn(function() if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg .. "\n"); vim.cmd("cquit 1") end; vim.cmd("qa!") end, 1500)'
 else
   skip "nvim starts cleanly" nvim

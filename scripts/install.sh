@@ -16,6 +16,7 @@
 # Needs the repo already cloned -- on a brand-new machine, run
 # install-base.sh on its own first (it clones the repo), then this.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 KIND=""

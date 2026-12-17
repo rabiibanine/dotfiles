@@ -3,6 +3,7 @@
 # should run containers (WSL, VM, laptop). Needed for the databases/ setup.
 # Safe to re-run.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # --- 0. WSL needs systemd for the docker service ---------------------------

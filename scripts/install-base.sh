@@ -74,6 +74,7 @@ fi
 
 # --- 5. Dotfiles ----------------------------------------------------------------
 # From here on the repo exists, so use the shared helpers.
+# shellcheck source=lib.sh
 . "$DOTFILES/scripts/lib.sh"
 # Only the packages every machine wants. Graphical packages (kitty, niri,
 # noctalia) are stowed by install-gui.sh. /etc files are copied by

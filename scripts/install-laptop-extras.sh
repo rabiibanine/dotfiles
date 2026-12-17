@@ -4,6 +4,7 @@
 # if the laptop ever needs something else the VM/other machines don't.
 # Safe to re-run.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # --- 0. Backlight control ----------------------------------------------------

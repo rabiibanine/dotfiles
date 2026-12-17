@@ -9,6 +9,7 @@
 # For each file it prints a diff against what's installed, copies it if it
 # differs, and reloads the service when that's safe. Safe to re-run.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 DRY_RUN=false

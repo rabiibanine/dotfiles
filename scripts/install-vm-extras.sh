@@ -2,6 +2,7 @@
 # VM-only extras -- run after install-base.sh and install-gui.sh, VMware VM only.
 # Safe to re-run.
 set -euo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 is_vm || die "This doesn't look like a VM (systemd-detect-virt) -- wrong extras script?"
