@@ -15,7 +15,7 @@ editing a file here changes the running system right away.
 | Path | What | Applied how |
 |---|---|---|
 | `zsh/ nvim/ kitty/ niri/ noctalia/ starship/ mise/ uv/` | stow packages that mirror `$HOME` | `stow -t ~ <pkg>` (symlinks) |
-| `system/etc/**` | files for `/etc` (greetd, keyd) | **copied** by `scripts/apply-system.sh` (the only thing that does) |
+| `system/etc/**` | files for `/etc` (greetd, keyd, polkit rule) | **copied** by `scripts/apply-system.sh` (the only thing that does) |
 | `scripts/install.sh` | entry point: detects machine kind, runs the layers | run by hand |
 | `scripts/install-*.sh` | layered setup: base → gui → vm/laptop extras; docker optional | run by `install.sh` or alone |
 | `scripts/lib.sh` | shared helpers: `DOTFILES`, `log/warn/die`, `machine_kind`, `stow_packages` | sourced |

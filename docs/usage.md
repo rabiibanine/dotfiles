@@ -174,7 +174,12 @@ then uses the generated theme if no folder matches.
 **If something didn't follow:** `theme sync` rewrites the state Neovim
 watches, `noctalia msg templates-apply` re-renders kitty/niri/btop/GTK, and
 `~/.local/state/dotfiles/theme.log` shows what the hooks did. The login screen
-only updates with `noctalia msg greeter-sync`, which asks for your password.
+follows too, without a password, once `scripts/apply-system.sh` has installed
+the polkit rule (decision 0018). If it asks again, run that script.
+
+Neovim switches live through a file watcher, and also re-checks when it
+regains focus. A Neovim started before its config was restowed won't follow:
+restart it once.
 
 ## Laptop: keyd broken-key layer
 

@@ -1,6 +1,6 @@
 # 0016. The wallpaper's folder picks the colorscheme for everything
 
-- **Status:** accepted
+- **Status:** accepted; greeter part superseded by [0018](0018-passwordless-greeter-sync.md)
 - **Date:** 2026-12-17
 
 ## Context

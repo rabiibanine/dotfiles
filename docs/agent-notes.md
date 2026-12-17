@@ -32,6 +32,10 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: 7 more schemes (tokyonight, kanagawa, rosepine, nord,
+  dracula, ayu, eldritch). The greeter syncs without a password via a polkit
+  rule (0018). Neovim's theme also re-checks on FocusGained/VimResume (the
+  autocmd must be `nested`, or lazy can't load the colorscheme plugin).
 - **2026-12-17**: Wallpaper folder → colorscheme for everything (0016):
   `theme` command, Noctalia hooks/templates, starship/fzf on ANSI colors,
   Neovim watches the state file. Tested live mocha → gruvbox → Nord → mocha.

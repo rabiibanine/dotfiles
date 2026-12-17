@@ -25,5 +25,6 @@ old one `superseded by NNNN`. Don't rewrite history.
 | [0013](0013-install-entry-point.md) | `scripts/install.sh` detects the machine and runs the layers | accepted |
 | [0014](0014-theme-from-noctalia.md) | Desktop colors come from Noctalia's palette | partly superseded (0016) |
 | [0015](0015-ci-checks.md) | CI runs `scripts/check.sh` on every push | accepted |
-| [0016](0016-colorscheme-by-wallpaper-folder.md) | The wallpaper's folder picks the colorscheme for everything | accepted |
+| [0016](0016-colorscheme-by-wallpaper-folder.md) | The wallpaper's folder picks the colorscheme for everything | accepted (greeter part: 0018) |
 | [0017](0017-update-script.md) | `scripts/update.sh` updates everything, then checks | accepted |
+| [0018](0018-passwordless-greeter-sync.md) | The greeter follows theme switches without a password (polkit rule) | accepted |
