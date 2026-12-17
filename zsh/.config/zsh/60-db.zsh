@@ -1,4 +1,4 @@
-# `db` helper for ~/projects/dotfiles/databases (see docs/usage.md).
+# `db` helper for $DOTFILES/databases (see docs/usage.md).
 #
 # Works from any directory.
 # Every command it runs is printed first (lines starting with "+"), so you
@@ -19,7 +19,7 @@ _db_run() {
 }
 
 db() {
-  local dir="$HOME/projects/dotfiles/databases"
+  local dir="${DOTFILES:-$HOME/projects/dotfiles}/databases"
   local action="${1:-help}" engine="${2:-}"
   local dc=(docker compose -f "$dir/compose.yaml")
 

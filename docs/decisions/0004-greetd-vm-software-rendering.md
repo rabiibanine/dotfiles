@@ -1,6 +1,6 @@
 # 0004. Software rendering for the greeter, in VMs only
 
-- **Status:** accepted
+- **Status:** accepted; where the VM choice is made superseded by [0012](0012-apply-system-and-script-lib.md)
 - **Date:** 2026-12-16 (recorded; workaround found earlier, moved into install-gui.sh today)
 
 ## Context

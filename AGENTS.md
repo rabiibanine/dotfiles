@@ -15,9 +15,13 @@ editing a file here changes the running system right away.
 | Path | What | Applied how |
 |---|---|---|
 | `zsh/ nvim/ kitty/ niri/ noctalia/ starship/ mise/ uv/` | stow packages that mirror `$HOME` | `stow -t ~ <pkg>` (symlinks) |
-| `system/etc/**` | files for `/etc` (greetd, keyd) | **copied** by the install scripts with `sudo install` |
-| `scripts/install-*.sh` | layered setup: base → gui → vm/laptop extras; docker optional | run by hand |
-| `scripts/check.sh` | validates everything without changing anything | run after every change |
+| `system/etc/**` | files for `/etc` (greetd, keyd) | **copied** by `scripts/apply-system.sh` (the only thing that does) |
+| `scripts/install.sh` | entry point: detects machine kind, runs the layers | run by hand |
+| `scripts/install-*.sh` | layered setup: base → gui → vm/laptop extras; docker optional | run by `install.sh` or alone |
+| `scripts/lib.sh` | shared helpers: `DOTFILES`, `log/warn/die`, `machine_kind`, `stow_packages` | sourced |
+| `scripts/check.sh` | validates everything without changing anything (CI runs it too) | run after every change |
+| `niri/.config/niri/machines/*.kdl` | per-machine niri settings, linked as `machine.kdl` | `install-gui.sh` |
+| `noctalia/.config/noctalia/theme.toml` | the color source; Noctalia templates generate kitty/niri colors | Noctalia |
 | `zsh/.config/zsh/NN-*.zsh` | the zsh config, one topic per file; `.zshrc` only sources them in order | stowed with `zsh` |
 | `databases/` | docker compose (Postgres, Oracle XE) with profiles | `db` function in `zsh/.config/zsh/60-db.zsh` |
 | `nvim/.config/nvim/lua/rabii/` | `config/` = core options/keymaps, `plugins/` = one lazy.nvim spec per file | lazy.nvim imports `rabii.plugins` |
@@ -37,21 +41,29 @@ editing a file here changes the running system right away.
 5. **Put packages in the right layer.** A package goes in `install-base.sh`
    only if *every* machine, including WSL, needs it. Graphical →
    `install-gui.sh`. Machine-specific → that machine's `*-extras.sh`.
-6. **A file in `system/etc` is the single source of truth.** Scripts copy it
-   and never write their own heredoc copy.
-7. **Neovim:** one plugin per file in `lua/rabii/plugins/`. LSP servers are
+6. **A file in `system/etc` is the single source of truth.** Only
+   `scripts/apply-system.sh` copies it to `/etc`. Never write a heredoc copy.
+   Shared shell logic (paths, machine detection) goes in `scripts/lib.sh`.
+   Never hard-code `~/projects/dotfiles` in scripts; use `$DOTFILES`.
+7. **Stow uses `--no-folding`.** A file *added* to a package needs
+   `stow -R -t ~ <pkg>` to be linked. Per-machine/generated files
+   (`machine.kdl`, `noctalia.kdl`, kitty `themes/`) are stow-ignored and
+   gitignored. Keep them that way. Machine-specific niri settings go in
+   `machines/<kind>.kdl`, never in `config.kdl`. Colors come from
+   `theme.toml` (decision 0014), so don't hard-code new colors in kitty/niri.
+8. **Neovim:** one plugin per file in `lua/rabii/plugins/`. LSP servers are
    configured with `vim.lsp.config()` and enabled by mason-lspconfig; jdtls is
    the exception (`config/jdtls.lua` + `ftplugin/java.lua`). Navigation keys
    (`gd`, `gr`, ...) belong to snacks pickers: don't add buffer-local
    duplicates in `LspAttach`. Before adding a keymap, check it isn't already
    bound (`grep -rn '"<leader>xx"' nvim/`).
-8. **Don't touch `lazy-lock.json`** unless asked to update plugins. Lazy
+9. **Don't touch `lazy-lock.json`** unless asked to update plugins. Lazy
    rewrites it itself.
-9. **Ask before** running install scripts, `sudo`, `stow`, `docker`, or anything
+10. **Ask before** running install scripts, `sudo`, `stow`, `docker`, or anything
    else that changes the live system outside the repo. Editing repo files is fine.
-10. Keep the comment style: the scripts and configs explain *why* inline. Do
+11. Keep the comment style: the scripts and configs explain *why* inline. Do
     the same for anything you add.
-11. **Commit messages:** short, lower-case, imperative, like the existing
+12. **Commit messages:** short, lower-case, imperative, like the existing
     history (`fix noctalia greeter sync issue`, `add git pruning to lazy plugin repos`).
     Commit only when the user asks.
 
@@ -74,6 +86,8 @@ over unless you write it down here:
 
 ```bash
 scripts/check.sh                                   # validate everything
+scripts/apply-system.sh --dry-run                  # diff repo /etc files vs installed (sudo)
+bash -c '. scripts/lib.sh; machine_kind'           # what install.sh would detect
 niri validate -c niri/.config/niri/config.kdl      # niri only
 keyd check system/etc/keyd/default.conf            # keyd only
 nvim --headless "+Lazy! sync" +qa                  # install/update plugins headless

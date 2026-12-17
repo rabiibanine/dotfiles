@@ -134,7 +134,13 @@ TODO / FIXME / HACK / NOTE and `#rrggbb` colors are highlighted automatically.
 | `Mod+Shift+E` | quit niri |
 
 niri reloads its config live when you save it. Check it with
-`niri validate` (or `scripts/check.sh`).
+`niri validate` (or `scripts/check.sh`). Display settings for one machine
+go in `niri/.config/niri/machines/<kind>.kdl`, not `config.kdl`.
+
+**Colors:** the desktop follows Noctalia's palette (Catppuccin dark).
+`noctalia msg color-scheme-set builtin <Name>` switches it, and kitty and niri
+follow automatically. `noctalia msg templates-apply` regenerates their color
+files if they look stale.
 
 ## Laptop: keyd broken-key layer
 
@@ -152,14 +158,16 @@ Add Shift as usual for the shifted versions: Shift+Alt+, is Shift+Enter,
 Shift+Alt+. is `:`, Shift+Alt+/ is `|`. The arrows work the same way:
 Shift+Alt+h/l selects text, Ctrl+Alt+h/l jumps by word. Any other Alt
 combination works as usual. (`'` is broken too but deliberately has no stand-in.) To change the layer, edit
-`system/etc/keyd/default.conf` and re-run `scripts/install-laptop-extras.sh`.
+`system/etc/keyd/default.conf` and run `scripts/apply-system.sh keyd`.
 `keyd monitor` shows what each key sends.
 
 ## Troubleshooting
 
 | Symptom | Try |
 |---|---|
-| Login screen never appears in the VM | `/etc/greetd/config.toml` must be the software-rendering version: re-run `scripts/install-gui.sh` |
+| Login screen never appears in the VM | `/etc/greetd/config.toml` must be the software-rendering version: `scripts/apply-system.sh greetd` |
+| A new file in the repo doesn't show up in `~/.config` | `stow -t ~ -R <pkg>` from the repo (stow links file by file) |
+| Not sure what the install scripts think this machine is | `bash -c '. scripts/lib.sh; machine_kind'` |
 | Login screen has the wrong wallpaper or colors | Noctalia Settings → Shell → Security → Noctalia Greeter → Sync Now |
 | An LSP server or formatter is missing | `:Mason`, or `:checkhealth vim.lsp` / `:ConformInfo` |
 | Java LSP is acting up | delete `~/.cache/nvim/jdtls/<project>-*` and reopen |

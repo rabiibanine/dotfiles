@@ -18,23 +18,30 @@ Fresh Arch install (archinstall "Minimal" profile) or a fresh Arch WSL distro.
 The scripts are safe to re-run.
 
 ```bash
-# 1. Every machine: shell, Neovim, mise toolchains. Clones this repo to
-#    ~/projects/dotfiles if it isn't there yet (needs a GitHub SSH key).
-#    On a brand-new machine, get just this one file onto it first.
-bash install-base.sh            # or scripts/install-base.sh once cloned
+# Brand-new machine: copy just scripts/install-base.sh onto it and run it.
+# It clones this repo to ~/projects/dotfiles (needs a GitHub SSH key).
+bash install-base.sh
 
-# 2. VM / laptop only: niri, Noctalia, greetd login screen, kitty, fonts, audio
-scripts/install-gui.sh
-
-# 3. Exactly one of these, matching the machine
-scripts/install-vm-extras.sh
-scripts/install-laptop-extras.sh
-
-# Optional, any machine: Docker (needed for databases/)
-scripts/install-docker.sh
+# Then, from the clone: detects WSL / VM / laptop / desktop, shows the
+# layers it will run, asks, runs them.
+scripts/install.sh              # add --docker for Docker, or force a kind: install.sh vm
 ```
 
+`install.sh` only sequences the layers. Each one still works on its own:
+
+| Layer | Runs on | What |
+|---|---|---|
+| `install-base.sh` | every machine | zsh, Neovim, CLI tools, mise toolchains |
+| `install-gui.sh` | VM / laptop / desktop | niri, Noctalia, greetd, kitty, fonts, audio |
+| `install-vm-extras.sh` | VM | VMware guest tools |
+| `install-laptop-extras.sh` | laptop | brightnessctl, keyd broken-key layer |
+| `install-docker.sh` | optional | Docker, for `databases/` |
+
 Reboot after the GUI layer. Every script prints what's left to do at the end.
+
+**Changed a file in `system/etc/`?** Run `scripts/apply-system.sh`. It shows
+the diff, installs what changed, and reloads keyd. Add `--dry-run` to only
+look.
 
 ## Layout
 
@@ -42,8 +49,10 @@ Reboot after the GUI layer. Every script prints what's left to do at the end.
 <app>/              GNU Stow packages -- mirror of $HOME, symlinked into place
   zsh/ nvim/ kitty/ niri/ noctalia/ starship/ mise/ uv/
                     (zsh: .zshrc just loads .config/zsh/NN-*.zsh in order)
-system/etc/         files for /etc -- COPIED by the install scripts, never stowed
-scripts/            install-*.sh layers + check.sh (validation)
+system/etc/         files for /etc -- copied by scripts/apply-system.sh, never stowed
+scripts/            install.sh (entry point), install-*.sh layers, apply-system.sh,
+                    check.sh (validation), lib.sh (shared helpers)
+niri/.config/niri/machines/   per-machine niri settings (displays), see below
 databases/          docker compose for Postgres / Oracle XE (driven by `db`)
 wallpapers/         used by Noctalia
 docs/               usage tips, decision records, shared agent notes
@@ -53,7 +62,8 @@ AGENTS.md           rules for AI agents working on this repo (CLAUDE.md points h
 ## Stow in 30 seconds
 
 Each top-level app folder is a stow *package* whose contents mirror `$HOME`.
-`stow nvim` creates `~/.config/nvim -> ~/projects/dotfiles/nvim/.config/nvim`.
+`.stowrc` sets `--no-folding`, so `stow nvim` creates a real `~/.config/nvim`
+folder with **one symlink per file** pointing into the repo.
 
 ```bash
 cd ~/projects/dotfiles
@@ -63,9 +73,24 @@ stow -t ~ -D nvim       # unlink
 stow -t ~ -n -v nvim    # dry run: show what would happen
 ```
 
-Because whole directories are linked, **anything an app writes into its
-`~/.config/<app>` lands in this repo** (Noctalia's GUI settings, Neovim's
-`lazy-lock.json`). Check `git status` after changing settings in a GUI.
+- **Added a new file to a package?** Run `stow -t ~ -R <pkg>` (or re-run an
+  install script) to link it. Editing existing files needs nothing.
+- Files apps generate in `~/.config` (Noctalia's theme files, niri's
+  `machine.kdl`) stay out of the repo. Files written *through* a link
+  (`lazy-lock.json` after `:Lazy update`) do update the repo. Commit those
+  deliberately.
+
+## Per-machine settings and colors
+
+- **niri displays:** `niri/.config/niri/machines/<kind>.kdl`.
+  `install-gui.sh` links the right one as `~/.config/niri/machine.kdl`,
+  and `config.kdl` includes it last.
+- **Colors:** Noctalia's palette (`noctalia/.config/noctalia/theme.toml`,
+  Catppuccin dark) generates kitty's and niri's colors. Starship and Neovim
+  use Catppuccin Mocha directly. Switch the desktop scheme with
+  `noctalia msg color-scheme-set builtin <Name>`.
+
+CI runs `scripts/check.sh` on every push (`.github/workflows/check.yml`).
 
 ## Keeping things up to date
 

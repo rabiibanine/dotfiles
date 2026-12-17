@@ -1,6 +1,6 @@
 # 0001. GNU Stow packages for $HOME; /etc files are copied
 
-- **Status:** accepted
+- **Status:** accepted; folding part superseded by [0010](0010-stow-no-folding.md)
 - **Date:** 2026-12-16 (recorded; in use since the start)
 
 ## Context

@@ -1,6 +1,6 @@
 # 0002. Layered install scripts: base → gui → machine extras
 
-- **Status:** accepted
+- **Status:** accepted; "no single entry point" superseded by [0013](0013-install-entry-point.md)
 - **Date:** 2026-12-16 (recorded)
 
 ## Context

@@ -6,31 +6,40 @@ once they're resolved: git history keeps the record.
 
 ## Open TODOs
 
-- [ ] Consider adding `shellcheck` to `install-base.sh` so `scripts/check.sh`
-      can lint the scripts (it's skipped right now).
+- [ ] **Laptop not yet converted to `--no-folding`** (decision 0010): run
+      `stow -t ~ -R zsh nvim starship mise uv kitty niri noctalia` from the
+      repo (dry-run with `-n -v` was clean on 2026-12-17), then
+      `ln -sfn "$DOTFILES/niri/.config/niri/machines/laptop.kdl" ~/.config/niri/machine.kdl`
+      (or just re-run `scripts/install-gui.sh`). Until then generated files
+      land in the repo, gitignored.
+- [ ] Shellcheck now only runs in CI. If it flags something, fix it there
+      (it's not installed on the machines).
 
 ## Known issues / gotchas
 
-- Stow links whole directories, so app-written files land in the repo
-  (`noctalia/.config/noctalia/*.toml` when changing settings in Noctalia's GUI,
-  `nvim/.config/nvim/lazy-lock.json` after `:Lazy update`). Check `git diff`
-  before committing.
+- Noctalia's GUI settings live in `~/.local/state/noctalia/settings.toml`
+  (not the repo) and layer on top of the repo's `noctalia/*.toml`. If a
+  repo setting seems ignored, check that file.
+- `lazy-lock.json` is written through its symlink, so `:Lazy update`
+  changes the repo. That's intended; commit it deliberately.
 - `noctalia/.config/noctalia/wallpaper.toml` uses absolute `/home/pizzakat/...`
   paths (it's unclear whether Noctalia expands `~`). They break under a different username.
-- `niri/.config/niri/config.kdl` has an `output "Virtual-1"` block for the VM.
-  It's ignored on the laptop (different output name). Add an `eDP-1` block if the
-  laptop needs scaling.
+- This laptop reports **no battery** (only AC), so `is_laptop` in `lib.sh`
+  uses `hostnamectl chassis`. Don't "simplify" it to a battery check.
 - mise versions are pinned exactly. `mise install` fails on a typo'd or
   unreleased version, so check with `mise ls-remote <tool>`.
 - `scripts/check.sh` checks `.env.example`, not the real `.env`.
-- `~/.config/zsh` is NOT stowed yet on machines set up before 2026-12-17.
-  That's fine because `.zshrc` finds its modules through its own symlink, but
-  `stow -t ~ -R zsh` will link it.
+- `.zshrc` finds its modules through its own symlink, so it works whether
+  or not `~/.config/zsh` is linked yet.
 
 ## Session log
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Architecture pass (decisions 0010–0015): `--no-folding`
+  stow, niri `machines/*.kdl` include, `apply-system.sh` + `lib.sh`,
+  `install.sh` entry point, Noctalia templates drive kitty/niri colors, GitHub
+  Actions CI. Live restow on the laptop still pending (see TODOs).
 - **2026-12-17**: Fixed `<leader>e` reopening neo-tree from the 2nd toggle on
   (removed refresh-on-enter/leave handlers; see comment in neo-tree.lua).
 - **2026-12-17**: Added Alt+h/j/k/l arrow stand-ins to keyd. Live only after
