@@ -6,8 +6,6 @@ once they're resolved: git history keeps the record.
 
 ## Open TODOs
 
-- [ ] **Confirm the keyd story**: which laptop keys are actually broken
-      (0003 infers Backspace/Enter/`;`/`\` from the mapping).
 - [ ] Consider adding `shellcheck` to `install-base.sh` so `scripts/check.sh`
       can lint the scripts (it's skipped right now).
 
@@ -33,6 +31,8 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Owner confirmed the broken laptop keys (Backspace, Enter,
+  arrows, `'`, `\`, `;`). Recorded them in 0003, keyd.conf and usage.md.
 - **2026-12-17**: Split `.zshrc` into `zsh/.config/zsh/NN-*.zsh` modules
   (decision 0009). Merged the remote `add wildfly env variables` commit
   (WildFly `bin/` on PATH). Committed the `databases/init/*/.gitkeep` files.

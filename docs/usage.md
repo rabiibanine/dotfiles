@@ -147,7 +147,9 @@ Hold **Left Alt**:
 | `.` | `;` |
 | `/` | `\` |
 
-Any other Alt combination works as usual. To change the layer, edit
+Add Shift as usual for the shifted versions: Shift+Alt+, is Shift+Enter,
+Shift+Alt+. is `:`, Shift+Alt+/ is `|`. Any other Alt combination works as
+usual. (The arrow keys and `'` are broken too but have no stand-in here.) To change the layer, edit
 `system/etc/keyd/default.conf` and re-run `scripts/install-laptop-extras.sh`.
 `keyd monitor` shows what each key sends.
 

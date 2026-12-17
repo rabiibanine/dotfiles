@@ -16,8 +16,9 @@ fi
 sudo pacman -S --needed --noconfirm brightnessctl
 
 # --- 1. keyd -- stand-ins for the laptop's broken keys -------------------------
-# Some keys are physically broken; instead of replacing keycaps, a Left Alt
-# layer turns working keys into them:
+# Backspace, Enter, the arrows, ', \ and ; are physically broken; instead of
+# replacing keycaps, a Left Alt layer turns working keys into stand-ins
+# (Shift still works on top, e.g. Shift+Alt+, = Shift+Enter):
 #   Alt+m -> Backspace   Alt+, -> Enter   Alt+. -> ;   Alt+/ -> \
 # Left Alt is already keyd's predefined modifier
 # layer (leftalt = layer(alt)), so anything NOT remapped in it -- Alt+Tab
