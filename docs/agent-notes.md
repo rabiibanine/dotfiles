@@ -31,6 +31,8 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Added Alt+h/j/k/l arrow stand-ins to keyd. Live only after
+  `/etc/keyd/default.conf` is reinstalled and keyd reloaded.
 - **2026-12-17**: Owner confirmed the broken laptop keys (Backspace, Enter,
   arrows, `'`, `\`, `;`). Recorded them in 0003, keyd.conf and usage.md.
 - **2026-12-17**: Split `.zshrc` into `zsh/.config/zsh/NN-*.zsh` modules

@@ -20,6 +20,7 @@ sudo pacman -S --needed --noconfirm brightnessctl
 # replacing keycaps, a Left Alt layer turns working keys into stand-ins
 # (Shift still works on top, e.g. Shift+Alt+, = Shift+Enter):
 #   Alt+m -> Backspace   Alt+, -> Enter   Alt+. -> ;   Alt+/ -> \
+#   Alt+h/j/k/l -> Left/Down/Up/Right
 # Left Alt is already keyd's predefined modifier
 # layer (leftalt = layer(alt)), so anything NOT remapped in it -- Alt+Tab
 # included, which niri's config binds to Noctalia's window switcher -- keeps

@@ -146,10 +146,12 @@ Hold **Left Alt**:
 | `,` | Enter |
 | `.` | `;` |
 | `/` | `\` |
+| `h` `j` `k` `l` | ← ↓ ↑ → |
 
 Add Shift as usual for the shifted versions: Shift+Alt+, is Shift+Enter,
-Shift+Alt+. is `:`, Shift+Alt+/ is `|`. Any other Alt combination works as
-usual. (The arrow keys and `'` are broken too but have no stand-in here.) To change the layer, edit
+Shift+Alt+. is `:`, Shift+Alt+/ is `|`. The arrows work the same way:
+Shift+Alt+h/l selects text, Ctrl+Alt+h/l jumps by word. Any other Alt
+combination works as usual. (`'` is broken too but deliberately has no stand-in.) To change the layer, edit
 `system/etc/keyd/default.conf` and re-run `scripts/install-laptop-extras.sh`.
 `keyd monitor` shows what each key sends.
 
