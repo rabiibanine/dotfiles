@@ -3,9 +3,10 @@
 # should run containers (WSL, VM, laptop). Needed for the databases/ setup.
 # Safe to re-run.
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # --- 0. WSL needs systemd for the docker service ---------------------------
-if grep -qi microsoft /proc/version 2>/dev/null && [ ! -d /run/systemd/system ]; then
+if is_wsl && [ ! -d /run/systemd/system ]; then
   echo "!! systemd is not active in this WSL instance, so the docker service"
   echo "   can't start. Run install-base.sh and follow its systemd instructions"
   echo "   (wsl.conf + wsl --shutdown from PowerShell), then re-run this script."

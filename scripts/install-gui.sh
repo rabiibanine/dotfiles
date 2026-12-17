@@ -2,20 +2,14 @@
 # Graphical layer -- niri + Noctalia (Catppuccin Mocha) + greetd login screen.
 # Run AFTER install-base.sh, on machines with a real display (VM, laptop).
 # Never on WSL.
-# Follow with install-vm-extras.sh or install-laptop-extras.sh.
+# Follow with install-vm-extras.sh or install-laptop-extras.sh
+# (scripts/install.sh runs the right ones for you).
 # Safe to re-run -- most steps are no-ops if already done.
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-if grep -qi microsoft /proc/version 2>/dev/null; then
-  echo "!! This is WSL -- it has no display server of its own. Nothing to do here."
-  exit 1
-fi
-
-DOTFILES="$HOME/projects/dotfiles"
-if [ ! -d "$DOTFILES" ] || ! command -v stow &>/dev/null; then
-  echo "!! Run install-base.sh first (needs the dotfiles repo and stow)."
-  exit 1
-fi
+require_not_wsl
+have stow || die "Run install-base.sh first (needs stow)."
 
 # --- 1. Graphical packages -------------------------------------------------
 # niri + noctalia: compositor + shell (bar/launcher/notifications/
@@ -58,23 +52,26 @@ fi
 yay -S --noconfirm --needed zen-browser-bin
 
 # --- 4. greetd config ----------------------------------------------------------
-# Copied from the repo (system/etc/greetd/) -- the repo file is the single
-# source of truth. Inside a VM the greeter's compositor has no working GPU
-# path, so the VM variant forces software rendering (see
-# docs/decisions/0004-greetd-vm-software-rendering.md). Detecting it here
-# keeps a re-run of this script from undoing the VM workaround.
-GREETD_CONF="$DOTFILES/system/etc/greetd/config.toml"
-if [ "$(systemd-detect-virt || true)" != "none" ]; then
-  echo "==> Virtual machine detected -- using the software-rendering greeter config."
-  GREETD_CONF="$DOTFILES/system/etc/greetd/config.vm.toml"
-fi
-sudo install -Dm644 "$GREETD_CONF" /etc/greetd/config.toml
-
+# apply-system.sh copies system/etc/greetd/ into /etc and picks the VM
+# variant itself (docs/decisions/0004), so re-running this never undoes it.
+"$DOTFILES/scripts/apply-system.sh" greetd
 sudo systemctl enable greetd
 
 # --- 5. Graphical dotfiles ------------------------------------------------------
-cd "$DOTFILES"
-stow -t ~ kitty niri noctalia
+stow_packages kitty niri noctalia
 
-echo "==> GUI setup done."
+# --- 6. Per-machine niri settings -------------------------------------------------
+# config.kdl does `include optional=true "machine.kdl"`; point that at this
+# machine's file (displays, scaling). Not stowed -- each machine links its own
+# (docs/decisions/0011).
+KIND="$(machine_kind)"
+MACHINE_KDL="$DOTFILES/niri/.config/niri/machines/$KIND.kdl"
+if [ -f "$MACHINE_KDL" ]; then
+  ln -sfn "$MACHINE_KDL" "$HOME/.config/niri/machine.kdl"
+  log "niri: using machines/$KIND.kdl"
+else
+  warn "No niri/.config/niri/machines/$KIND.kdl -- niri runs with its defaults for displays."
+fi
+
+log "GUI setup done."
 echo "    Now run the matching install-*-extras.sh (VM or laptop), then reboot."

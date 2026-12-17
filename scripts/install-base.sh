@@ -41,7 +41,15 @@ PACKAGES=(
 sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"
 
 # --- 3. Dotfiles must exist before stow/mise below -----------------------
-DOTFILES="$HOME/projects/dotfiles"
+# This script also runs standalone on a brand-new machine (copied on its own,
+# before the repo exists), so it can't rely on scripts/lib.sh until after the
+# clone. Run from inside a clone, it uses that clone wherever it is.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$SCRIPT_DIR/lib.sh" ]; then
+  DOTFILES="$(cd "$SCRIPT_DIR/.." && pwd)"
+else
+  DOTFILES="${DOTFILES:-$HOME/projects/dotfiles}"
+fi
 DOTFILES_REPO="git@github.com:rabiibanine/dotfiles.git"
 if [ ! -d "$DOTFILES" ]; then
   echo "==> $DOTFILES not found, cloning $DOTFILES_REPO ..."
@@ -65,11 +73,12 @@ if [ "$SHELL" != "/usr/bin/zsh" ]; then
 fi
 
 # --- 5. Dotfiles ----------------------------------------------------------------
+# From here on the repo exists, so use the shared helpers.
+. "$DOTFILES/scripts/lib.sh"
 # Only the packages every machine wants. Graphical packages (kitty, niri,
-# noctalia) are stowed by install-gui.sh. keyd's config is copied into place
-# by install-laptop-extras.sh.
-cd "$DOTFILES"
-stow -t ~ zsh nvim starship mise uv
+# noctalia) are stowed by install-gui.sh. /etc files are copied by
+# apply-system.sh, called from the layers that need them.
+stow_packages zsh nvim starship mise uv
 
 # --- 6. mise-managed toolchains --------------------------------------------------
 mise install
