@@ -6,12 +6,6 @@ once they're resolved: git history keeps the record.
 
 ## Open TODOs
 
-- [ ] **Laptop not yet converted to `--no-folding`** (decision 0010): run
-      `stow -t ~ -R zsh nvim starship mise uv kitty niri noctalia` from the
-      repo (dry-run with `-n -v` was clean on 2026-12-17), then
-      `ln -sfn "$DOTFILES/niri/.config/niri/machines/laptop.kdl" ~/.config/niri/machine.kdl`
-      (or just re-run `scripts/install-gui.sh`). Until then generated files
-      land in the repo, gitignored.
 - [ ] Shellcheck now only runs in CI. If it flags something, fix it there
       (it's not installed on the machines).
 
@@ -36,6 +30,9 @@ once they're resolved: git history keeps the record.
 
 Newest first. One or two lines each: date, what changed, anything left half-done.
 
+- **2026-12-17**: Laptop converted to `--no-folding` (restowed all 8
+  packages), `machine.kdl` -> `machines/laptop.kdl`, Noctalia templates
+  regenerated into `~/.config`. Live niri/kitty/zsh/nvim verified.
 - **2026-12-17**: Architecture pass (decisions 0010–0015): `--no-folding`
   stow, niri `machines/*.kdl` include, `apply-system.sh` + `lib.sh`,
   `install.sh` entry point, Noctalia templates drive kitty/niri colors, GitHub
