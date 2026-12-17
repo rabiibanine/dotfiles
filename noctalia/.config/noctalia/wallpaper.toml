@@ -1,8 +1,9 @@
 # ~/.config/noctalia/wallpaper.toml
+# Absolute paths: change "pizzakat" if the username ever differs.
 [wallpaper]
 enabled = true
 fill_mode = "crop"
 directory = "/home/pizzakat/projects/dotfiles/wallpapers/"
 
 [wallpaper.default]
-path = "/usr/share/backgrounds/wall.png"
+path = "/home/pizzakat/projects/dotfiles/wallpapers/mocha/wall1.png"

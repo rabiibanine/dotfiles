@@ -1,6 +1,6 @@
 local opt = vim.opt
 
--- Disable netrw now so it's out of the way once you add neo-tree later.
+-- Disable netrw: neo-tree (plugins/neo-tree.lua) handles directories instead.
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 

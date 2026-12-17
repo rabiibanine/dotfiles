@@ -24,12 +24,15 @@ services:
       retries: 10
 
   oracle:
+    # XE 21, pluggable DB = XEPDB1 (Oracle Free would be FREEPDB1). A volume
+    # created by a different image/version won't open -- after switching,
+    # wipe it once: `db down oracle && docker volume rm databases_oradata`.
     image: gvenzl/oracle-xe:21-slim
     profiles: [oracle]
     restart: unless-stopped
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD:?set ORACLE_PASSWORD in .env}   # SYS/SYSTEM/PDBADMIN
-      APP_USER: ${ORACLE_APP_USER:-appuser}                              # normal user in FREEPDB1
+      APP_USER: ${ORACLE_APP_USER:-appuser}                              # normal user in XEPDB1
       APP_USER_PASSWORD: ${ORACLE_APP_USER_PASSWORD:?set ORACLE_APP_USER_PASSWORD in .env}
     ports:
       - "127.0.0.1:1521:1521"

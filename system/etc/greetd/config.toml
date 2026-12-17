@@ -1,4 +1,5 @@
-# system/etc/greetd/config.toml
+# Installed to /etc/greetd/config.toml by scripts/install-gui.sh (real hardware).
+# VMs get config.vm.toml instead. Edit here, then re-run install-gui.sh.
 [terminal]
 vt = 1
 

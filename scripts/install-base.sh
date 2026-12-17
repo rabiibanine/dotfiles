@@ -29,7 +29,7 @@ sudo pacman -Syu --noconfirm
 # neovim/base-devel: editor + what Mason/treesitter need to compile things
 #   natively (base-devel's gcc is also the compiler clangd needs on the
 #   PATH -- clangd/clang-format themselves come from Mason, not a system
-#   package; base-devel also covers building yay and noctalia-greeter in
+#   package; base-devel also covers building yay and AUR packages in
 #   install-gui.sh).
 # mise/uv/opencode: language version management + AI coding agent.
 PACKAGES=(

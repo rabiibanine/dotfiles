@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Laptop-only extras -- run after install-base.sh and install-gui.sh.
-# Currently just keyd, for the laptop's broken keys. Add more sections here
+# brightnessctl (backlight keys) + keyd (broken keys). Add more sections here
 # if the laptop ever needs something else the VM/other machines don't.
 # Safe to re-run.
 set -euo pipefail
@@ -11,9 +11,15 @@ if [ ! -d "$DOTFILES" ]; then
   exit 1
 fi
 
-# --- 1. keyd -- remap the laptop's broken keys --------------------------------
-# m/,/./ are physically broken; repurposed through a Left Alt layer rather
-# than replacing keycaps. Left Alt is already keyd's predefined modifier
+# --- 0. Backlight control ----------------------------------------------------
+# niri binds the brightness keys to brightnessctl.
+sudo pacman -S --needed --noconfirm brightnessctl
+
+# --- 1. keyd -- stand-ins for the laptop's broken keys -------------------------
+# Some keys are physically broken; instead of replacing keycaps, a Left Alt
+# layer turns working keys into them:
+#   Alt+m -> Backspace   Alt+, -> Enter   Alt+. -> ;   Alt+/ -> \
+# Left Alt is already keyd's predefined modifier
 # layer (leftalt = layer(alt)), so anything NOT remapped in it -- Alt+Tab
 # included, which niri's config binds to Noctalia's window switcher -- keeps
 # passing the Alt modifier through untouched. No separate passthrough rule
@@ -24,6 +30,8 @@ fi
 sudo pacman -S --needed --noconfirm keyd
 sudo install -Dm600 "$DOTFILES/system/etc/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
+# On a re-run keyd is already running with the OLD config -- reload it.
+sudo keyd reload
 # Lets `keyd reload` / `keyd monitor` run without sudo.
 sudo usermod -aG keyd "$USER"
 

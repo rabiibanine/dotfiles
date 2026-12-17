@@ -1,0 +1,11 @@
+# Installed to /etc/greetd/config.toml by scripts/install-gui.sh when
+# systemd-detect-virt reports a VM. noctalia-greeter's bundled compositor
+# can't get a working GPU path inside the VM and dies silently on boot;
+# LIBGL_ALWAYS_SOFTWARE=1 forces software rendering for the greeter process
+# only (it does not carry over into the real niri session).
+[terminal]
+vt = 1
+
+[default_session]
+command = "env LIBGL_ALWAYS_SOFTWARE=1 /usr/bin/noctalia-greeter-session"
+user = "greeter"

@@ -15,7 +15,13 @@ function M.start()
 		return
 	end
 
-	local workspace = vim.fn.stdpath("cache") .. "/jdtls/" .. vim.fs.basename(root)
+	-- One workspace per project. Keyed by the full path (basename + short
+	-- hash) so two projects that share a folder name don't share state.
+	local workspace = vim.fn.stdpath("cache")
+		.. "/jdtls/"
+		.. vim.fs.basename(root)
+		.. "-"
+		.. vim.fn.sha256(root):sub(1, 8)
 
 	jdtls.start_or_attach({
 		name = "jdtls",

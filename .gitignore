@@ -1,1 +1,4 @@
 .env
+
+# machine-only zsh modules (see zsh/.zshrc)
+zsh/.config/zsh/*.local.zsh

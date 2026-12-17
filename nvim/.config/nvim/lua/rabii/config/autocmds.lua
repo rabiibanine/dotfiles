@@ -5,14 +5,18 @@ local autocmd = vim.api.nvim_create_autocmd
 autocmd("TextYankPost", {
 	group = augroup("rabii_highlight_yank", { clear = true }),
 	callback = function()
-		vim.highlight.on_yank()
+		vim.hl.on_yank()
 	end,
 })
 
 -- Restore cursor to last position when reopening a file
 autocmd("BufReadPost", {
 	group = augroup("rabii_restore_cursor", { clear = true }),
-	callback = function()
+	callback = function(args)
+		-- commit messages / rebase todos should always start at the top
+		if vim.tbl_contains({ "gitcommit", "gitrebase" }, vim.bo[args.buf].filetype) then
+			return
+		end
 		local mark = vim.api.nvim_buf_get_mark(0, '"')
 		local lcount = vim.api.nvim_buf_line_count(0)
 		if mark[1] > 0 and mark[1] <= lcount then
@@ -42,6 +46,7 @@ autocmd("BufWritePre", {
 
 -- Soft wrap markdown files
 autocmd("FileType", {
+	group = augroup("rabii_markdown", { clear = true }),
 	pattern = "markdown",
 	callback = function()
 		-- Presentation settings

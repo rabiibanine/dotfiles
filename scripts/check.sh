@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Validate the dotfiles without installing or changing anything.
+# Run after every change (agents too -- see AGENTS.md):
+#   scripts/check.sh
+# Each check is skipped (not failed) when its tool isn't installed, e.g. on
+# WSL there's no niri. Exit code is non-zero if any check that ran failed.
+set -uo pipefail
+
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$DOTFILES"
+
+FAILED=0
+pass() { printf '  \033[32mok\033[0m    %s\n' "$1"; }
+fail() { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; FAILED=1; }
+skip() { printf '  \033[33mskip\033[0m  %s (%s not installed)\n' "$1" "$2"; }
+
+# run <label> <command...> -- prints output only on failure
+run() {
+  local label="$1"; shift
+  local out
+  if out="$("$@" 2>&1)"; then pass "$label"; else fail "$label"; printf '%s\n' "$out" | sed 's/^/        /'; fi
+}
+
+has() { command -v "$1" &>/dev/null; }
+
+echo "==> Shell"
+run "zsh/.zshrc parses" zsh -n zsh/.zshrc
+for f in zsh/.config/zsh/*.zsh; do run "$f parses" zsh -n "$f"; done
+for f in scripts/*.sh; do run "$f parses" bash -n "$f"; done
+if has shellcheck; then
+  run "shellcheck scripts/" shellcheck scripts/*.sh
+else
+  skip "shellcheck scripts/" shellcheck
+fi
+
+echo "==> Desktop"
+if has niri; then
+  run "niri config" niri validate -c niri/.config/niri/config.kdl
+else
+  skip "niri config" niri
+fi
+if has keyd; then
+  run "keyd config" keyd check system/etc/keyd/default.conf
+else
+  skip "keyd config" keyd
+fi
+if has kitty; then
+  run "kitty config" kitty +runpy "from kitty.config import load_config; load_config('kitty/.config/kitty/kitty.conf')"
+else
+  skip "kitty config" kitty
+fi
+
+echo "==> TOML"
+if has python3; then
+  for f in $(find . -name '*.toml' -not -path './.git/*' | sort); do
+    run "$f" python3 -c "import sys, tomllib; tomllib.load(open(sys.argv[1], 'rb'))" "$f"
+  done
+else
+  skip "TOML files" python3
+fi
+
+echo "==> Databases"
+if has docker && docker compose version &>/dev/null; then
+  # .env.example stands in for the real (gitignored) .env
+  run "compose.yaml" docker compose -f databases/compose.yaml --env-file databases/.env.example config -q
+else
+  skip "compose.yaml" "docker compose"
+fi
+
+echo "==> Neovim"
+if has nvim; then
+  # Load the config headless and fail on any startup error message.
+  run "nvim starts cleanly" nvim --headless \
+    -c 'lua vim.defer_fn(function() if vim.v.errmsg ~= "" then io.stderr:write(vim.v.errmsg .. "\n"); vim.cmd("cquit 1") end; vim.cmd("qa!") end, 1500)'
+else
+  skip "nvim starts cleanly" nvim
+fi
+
+echo
+if [ "$FAILED" -eq 0 ]; then
+  echo "All checks passed."
+else
+  echo "Some checks FAILED (see above)."
+fi
+exit "$FAILED"

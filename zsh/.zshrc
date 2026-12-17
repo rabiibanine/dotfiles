@@ -1,87 +1,24 @@
-# ─────────────────────────────────────
-# Starship prompt
-# ─────────────────────────────────────
-eval "$(starship init zsh)"
-eval "$(mise activate zsh)"
-
-# ─────────────────────────────────────
-# Zsh Autosuggestions
-# ─────────────────────────────────────
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-
-# ─────────────────────────────────────
-# Zsh Syntax Highlighting
-# IMPORTANT: keep this near the end
-# ─────────────────────────────────────
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-# ─────────────────────────────────────
-# Zsh Exports
-# ─────────────────────────────────────
-export PATH="$HOME/.local/bin:$PATH"
-export JBOSS_HOME="/opt/wildfly/"
-export WILDFLY_HOME="/opt/wildfly/"
-
-# ─────────────────────────────────────
-# Database Management
-# ─────────────────────────────────────
-
-# `db` helper -- drives ~/projects/dotfiles/databases from anywhere.
-# Every command it runs is printed first (lines starting with "+"), so you
-# always see the exact docker/sql command behind each shortcut.
+# Entry point only -- the real config is split into ~/.config/zsh/*.zsh
+# (repo: zsh/.config/zsh/), sourced in filename order:
 #
-#   db up <postgres|oracle>     start an engine
-#   db down <postgres|oracle>   stop it (data stays in its volume)
-#   db status                   show database containers
-#   db logs <postgres|oracle>   follow logs
-#   db psql [dbname]            psql inside the postgres container
-#   db sql [user]               SQLcl (`sql`) to Oracle XEPDB1, prompts for password
-#   db help                     this list, plus what each one expands to
+#   10-env.zsh         exports, PATH, EDITOR, WildFly
+#   20-history.zsh     history file + options
+#   30-options.zsh     shell options, emacs keybindings
+#   40-completion.zsh  compinit + completion styles
+#   50-tools.zsh       starship, mise, fzf
+#   60-db.zsh          `db` helper for databases/
+#   90-plugins.zsh     autosuggestions + syntax highlighting (must stay last)
+#
+# Add a module: drop NN-name.zsh in that folder, numbered by when it must load.
+# Machine-only settings: put them in *.local.zsh (e.g. 95-work.local.zsh);
+# those are gitignored and loaded with everything else.
 
-# Print a command (shell-quoted) with a leading "+", then run it.
-_db_run() {
-  print -r -- "+ ${(j: :)${(@q-)@}}"
-  "$@"
-}
+# Resolve the folder through this file's own symlink (~/.zshrc -> repo), so
+# it works even before `stow -R zsh` has linked ~/.config/zsh.
+ZSH_CONFIG_DIR="${${(%):-%x}:A:h}/.config/zsh"
 
-db() {
-  local dir="$HOME/projects/dotfiles/databases"
-  local action="${1:-help}" engine="${2:-}"
-  local dc=(docker compose -f "$dir/compose.yaml")
-
-  case "$action" in
-    up|down|logs)
-      case "$engine" in
-        postgres|oracle) ;;
-        *) echo "usage: db $action <postgres|oracle>"; return 1 ;;
-      esac
-      case "$action" in
-        up)   _db_run "${dc[@]}" --profile "$engine" up -d ;;
-        down) _db_run "${dc[@]}" --profile "$engine" down ;;
-        logs) _db_run "${dc[@]}" --profile "$engine" logs -f "$engine" ;;
-      esac
-      ;;
-    status|ps)
-      _db_run "${dc[@]}" --profile postgres --profile oracle ps
-      ;;
-    psql)
-      local dbargs=()
-      [[ -n "$engine" ]] && dbargs=(-d "$engine")   # 2nd word = database name here
-      _db_run "${dc[@]}" exec postgres psql -U "${POSTGRES_USER:-postgres}" "${dbargs[@]}"
-      ;;
-    sql)
-      _db_run "${dc[@]}" exec oracle sqlplus "${engine:-system}@//localhost/XEPDB1"
-      ;;
-    help|*)
-      cat <<HELP
-db up <postgres|oracle>    docker compose -f $dir/compose.yaml --profile <engine> up -d
-db down <postgres|oracle>  docker compose -f $dir/compose.yaml --profile <engine> down
-db status                  docker compose -f $dir/compose.yaml --profile postgres --profile oracle ps
-db logs <postgres|oracle>  docker compose -f $dir/compose.yaml --profile <engine> logs -f <engine>
-db psql [dbname]           docker compose -f $dir/compose.yaml exec postgres psql -U postgres [-d dbname]
-db sql [user]              sql <user>@//localhost:1521/XEPDB1   (user defaults to system)
-HELP
-      [[ "$action" == help ]] || return 1
-      ;;
-  esac
-}
+# (N) = no error if nothing matches; globs come back sorted by name.
+for _zsh_module in "$ZSH_CONFIG_DIR"/*.zsh(N); do
+  source "$_zsh_module"
+done
+unset _zsh_module

@@ -22,6 +22,18 @@ return {
 	{
 		"nvim-mini/mini.hipatterns",
 		event = "VeryLazy",
-		opts = {}, -- gcc toggles the current line, gc is the operator (e.g. gcip)
+		-- highlights #rrggbb colors in their own color, and TODO/FIXME/HACK/NOTE
+		opts = function()
+			local hi = require("mini.hipatterns")
+			return {
+				highlighters = {
+					fixme = { pattern = "%f[%w]()FIXME()%f[%W]", group = "MiniHipatternsFixme" },
+					hack = { pattern = "%f[%w]()HACK()%f[%W]", group = "MiniHipatternsHack" },
+					todo = { pattern = "%f[%w]()TODO()%f[%W]", group = "MiniHipatternsTodo" },
+					note = { pattern = "%f[%w]()NOTE()%f[%W]", group = "MiniHipatternsNote" },
+					hex_color = hi.gen_highlighter.hex_color(),
+				},
+			}
+		end,
 	},
 }

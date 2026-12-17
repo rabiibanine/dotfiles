@@ -16,7 +16,7 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
 	spec = {
-		{ import = "rabii.plugins" }, -- empty for now, populate as you add plugin files
+		{ import = "rabii.plugins" }, -- every file in lua/rabii/plugins/ is a spec
 	},
 	ui = {
 		border = "rounded",

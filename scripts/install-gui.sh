@@ -25,14 +25,18 @@ fi
 #   specifically documents pairing with the GNOME portal.
 # polkit: base mechanism for privilege prompts (Noctalia has its own
 #   agent, toggled in Settings, so no separate *-polkit package needed).
-# greetd: login manager; launches noctalia-greeter (installed below).
+# greetd + noctalia-greeter: login manager and its Noctalia-styled greeter
+#   (noctalia-greeter is in [extra] now -- no AUR needed).
+# pipewire/wireplumber/pipewire-pulse: audio -- niri's volume keys call
+#   wpctl, which ships with wireplumber.
 # kitty: terminal.
 # fonts: JetBrains Mono Nerd Font for icons, Noto for script/emoji fallback
 #   so nothing renders as empty boxes.
 # wl-clipboard: Wayland clipboard (Neovim, scripts).
 GUI_PACKAGES=(
   niri noctalia xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk polkit
-  greetd
+  greetd noctalia-greeter
+  pipewire wireplumber pipewire-pulse
   kitty
   ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
   wl-clipboard
@@ -44,26 +48,27 @@ sudo pacman -S --needed --noconfirm "${GUI_PACKAGES[@]}"
 # but only once, for yay itself. Everything after this uses yay instead.
 if ! command -v yay &>/dev/null; then
   BUILD_DIR="$(mktemp -d)"
+  trap 'rm -rf "$BUILD_DIR"' EXIT   # clean up even if the build fails
   git clone https://aur.archlinux.org/yay.git "$BUILD_DIR"
   (cd "$BUILD_DIR" && makepkg -si --noconfirm)
   rm -rf "$BUILD_DIR"
 fi
 
 # --- 3. AUR packages -----------------------------------------------------------
-yay -S --noconfirm --needed noctalia-greeter zen-browser-bin
+yay -S --noconfirm --needed zen-browser-bin
 
 # --- 4. greetd config ----------------------------------------------------------
-# Plain command -- assumes real hardware, since that's the common case.
-# install-vm-extras.sh overwrites this file afterward with the VM's
-# software-rendering workaround when needed.
-sudo tee /etc/greetd/config.toml > /dev/null <<TOML
-[terminal]
-vt = 1
-
-[default_session]
-command = "/usr/bin/noctalia-greeter-session"
-user = "greeter"
-TOML
+# Copied from the repo (system/etc/greetd/) -- the repo file is the single
+# source of truth. Inside a VM the greeter's compositor has no working GPU
+# path, so the VM variant forces software rendering (see
+# docs/decisions/0004-greetd-vm-software-rendering.md). Detecting it here
+# keeps a re-run of this script from undoing the VM workaround.
+GREETD_CONF="$DOTFILES/system/etc/greetd/config.toml"
+if [ "$(systemd-detect-virt || true)" != "none" ]; then
+  echo "==> Virtual machine detected -- using the software-rendering greeter config."
+  GREETD_CONF="$DOTFILES/system/etc/greetd/config.vm.toml"
+fi
+sudo install -Dm644 "$GREETD_CONF" /etc/greetd/config.toml
 
 sudo systemctl enable greetd
 

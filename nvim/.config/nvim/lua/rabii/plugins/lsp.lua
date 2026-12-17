@@ -1,8 +1,15 @@
 return {
 	{
+		-- The ONLY mason spec: other files list it as a dependency by this same
+		-- name. Loaded on demand by mason-lspconfig / conform / :Mason.
 		"mason-org/mason.nvim",
 		cmd = "Mason",
-		opts = {},
+		opts = {
+			ui = {
+				border = "rounded",
+				backdrop = 100,
+			},
+		},
 	},
 	{
 		"mason-org/mason-lspconfig.nvim",
@@ -63,13 +70,6 @@ return {
 				},
 			})
 
-			require("mason").setup({
-				ui = {
-					border = "rounded",
-					backdrop = "rounded",
-				},
-			})
-
 			require("mason-lspconfig").setup(opts)
 
 			vim.api.nvim_create_autocmd("LspAttach", {
@@ -78,15 +78,17 @@ return {
 					local map = function(mode, lhs, rhs, desc)
 						vim.keymap.set(mode, lhs, rhs, { buffer = event.buf, desc = desc })
 					end
-					map("n", "gd", vim.lsp.buf.definition, "Goto definition")
-					map("n", "gD", vim.lsp.buf.declaration, "Goto declaration")
-					map("n", "gr", vim.lsp.buf.references, "Goto references")
-					map("n", "gi", vim.lsp.buf.implementation, "Goto implementation")
+					-- gd/gD/gr/gI/gy are snacks pickers (plugins/snacks.lua) -- don't
+					-- redefine them here, buffer-local maps would shadow those.
 					map("n", "K", vim.lsp.buf.hover, "Hover documentation")
 					map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-					map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
-					map("n", "[d", vim.diagnostic.goto_prev, "Previous diagnostic")
-					map("n", "]d", vim.diagnostic.goto_next, "Next diagnostic")
+					map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
+					map("n", "[d", function()
+						vim.diagnostic.jump({ count = -1, float = true })
+					end, "Previous diagnostic")
+					map("n", "]d", function()
+						vim.diagnostic.jump({ count = 1, float = true })
+					end, "Next diagnostic")
 				end,
 			})
 

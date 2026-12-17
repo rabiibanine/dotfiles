@@ -22,7 +22,7 @@ map("n", "<C-Right>", "<cmd>vertical resize +2<CR>")
 -- Buffer navigation
 map("n", "<S-l>", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<S-h>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
-map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Delete buffer" })
+-- <leader>bd (delete buffer, keeps window layout) lives in plugins/snacks.lua
 
 -- Better indenting (keep visual selection after indent)
 map("v", "<", "<gv")
