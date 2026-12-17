@@ -32,11 +32,13 @@ sudo pacman -Syu --noconfirm
 #   package; base-devel also covers building yay and AUR packages in
 #   install-gui.sh).
 # mise/uv/opencode: language version management + AI coding agent.
+# shellcheck: lets scripts/check.sh lint the scripts locally, not only in CI.
 PACKAGES=(
   zsh zsh-syntax-highlighting zsh-autosuggestions starship stow
   git curl wget unzip lazygit ripgrep fd fzf btop fastfetch less tree-sitter-cli
   neovim base-devel
   mise uv opencode
+  shellcheck
 )
 sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"
 
@@ -79,7 +81,8 @@ fi
 # Only the packages every machine wants. Graphical packages (kitty, niri,
 # noctalia) are stowed by install-gui.sh. /etc files are copied by
 # apply-system.sh, called from the layers that need them.
-stow_packages zsh nvim starship mise uv
+# bin: small personal commands in ~/.local/bin (e.g. `theme`).
+stow_packages zsh nvim starship mise uv bin
 
 # --- 6. mise-managed toolchains --------------------------------------------------
 mise install
